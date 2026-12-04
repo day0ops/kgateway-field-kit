@@ -32,7 +32,8 @@ kgwfk walkthrough clean [-n <name>] [--context <name>] [-f|--force]
 kgwfk runbook generate [-o <dir>] [--no-html]
 ```
 
-Commands that take a name prompt interactively when it is omitted.
+> [!TIP]
+> Commands that take a name prompt interactively when it is omitted.
 
 ## Infra profiles
 
@@ -48,7 +49,8 @@ Commands that take a name prompt interactively when it is omitted.
 | `eks-enterprise-kgateway-complete` | `eks-single-cluster` | `aws-dev` | EKS with every platform addon, Route53 DNS-01 |
 | `enterprise-capabilities-tour` | bring-your-own | `local` | Minimal install backing the `enterprise-capabilities-tour` walkthrough, self-signed certs |
 
-`kgwfk base install` resolves the target cluster in this order: `--context`, `--infra`, the profile's `spec.infra`, a kubectl context matching a provisioned infra profile, the sole provisioned infra profile, then an interactive prompt.
+> [!NOTE]
+> `kgwfk base install` resolves the target cluster in this order: `--context`, `--infra`, the profile's `spec.infra`, a kubectl context matching a provisioned infra profile, the sole provisioned infra profile, then an interactive prompt.
 
 ## Platform addons
 
@@ -62,7 +64,13 @@ kgwfk base clean -p eks-enterprise-kgateway-complete -a   # also remove addons a
 kgwfk base clean-addons                                   # sweep every known addon, independent of any profile
 ```
 
-`cert-manager` and `external-dns` support two DNS-01 providers: `route53` (EKS profiles, zero credentials since the vendored Terraform module attaches a Route53 IAM policy to the worker node role) and `cloudflare` (local/BYO profiles wanting a real public hostname, requires `CLOUDFLARE_API_TOKEN`).
+> [!WARNING]
+> `base clean -a` also deletes addon CRDs, and `base clean-addons` removes every known addon on the current context regardless of which profile installed it.
+
+`cert-manager` and `external-dns` support two DNS-01 providers: `route53` (EKS profiles, zero credentials since the vendored Terraform module attaches a Route53 IAM policy to the worker node role) and `cloudflare` (local/BYO profiles wanting a real public hostname).
+
+> [!IMPORTANT]
+> The `cloudflare` provider requires `CLOUDFLARE_API_TOKEN` to be set.
 
 ## Use cases
 
@@ -75,7 +83,10 @@ kgwfk base clean-addons                                   # sweep every known ad
 | `observability-chaos` | Retry/circuit-breaking with RED metrics |
 | `portal-api` | Publish skygate as a Developer Portal API product |
 
-Use cases apply directly to the cluster by default. Those marked `gitops: true` (currently `portal-api`) are rendered to static YAML, committed into `usecases/<name>/` in this repository, pushed, and synced by the `argocd` addon's `ApplicationSet`; `deploy` waits for ArgoCD to report the Application `Synced`/`Healthy`. GitOps use cases need `GITHUB_TOKEN`. `auth-jwt` bootstraps its Keycloak realm directly through the Admin API, since there is no Kubernetes CRD for a realm.
+Use cases apply directly to the cluster by default. Those marked `gitops: true` (currently `portal-api`) are rendered to static YAML, committed into `usecases/<name>/` in this repository, pushed, and synced by the `argocd` addon's `ApplicationSet`; `deploy` waits for ArgoCD to report the Application `Synced`/`Healthy`. `auth-jwt` bootstraps its Keycloak realm directly through the Admin API, since there is no Kubernetes CRD for a realm.
+
+> [!IMPORTANT]
+> GitOps use cases commit and push to this repository, so they need a `GITHUB_TOKEN` with write access.
 
 After deploy, each use case runs its tests unless `--no-test` is passed.
 
@@ -112,7 +123,11 @@ kgwfk base infra cloud sleep -p eks-single-cluster   # scale worker nodes to zer
 kgwfk base infra cloud wake -p eks-single-cluster    # scale back up
 ```
 
-`sleep` requires `spec.settings.nodes.min: 0` on the infra profile (AWS rejects a desired capacity below the ASG's min size). `eks-single-cluster` sets this along with `enable_node_sleep_schedule: true` and `node_sleep_timezone: Australia/Sydney`, so nodes also sleep automatically at 18:30 and wake at 08:00 Sydney time, Monday to Friday.
+> [!IMPORTANT]
+> `sleep` requires `spec.settings.nodes.min: 0` on the infra profile (AWS rejects a desired capacity below the ASG's min size).
+
+> [!NOTE]
+> `eks-single-cluster` sets this along with `enable_node_sleep_schedule: true` and `node_sleep_timezone: Australia/Sydney`, so nodes also sleep automatically at 18:30 and wake at 08:00 Sydney time, Monday to Friday.
 
 ## Development
 
@@ -121,3 +136,6 @@ bun test          # full test suite
 bun run lint      # eslint
 bun run format    # prettier
 ```
+
+> [!NOTE]
+> [CI](../.github/workflows/ci.yml) runs ESLint, Prettier, yamllint on `config/`, and the unit tests on every push and pull request to `main`.

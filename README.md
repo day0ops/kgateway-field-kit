@@ -11,12 +11,15 @@ It installs onto any Kubernetes cluster you already have, or provisions AWS EKS 
 
 Ensure you have the following installed:
 
-- **[bun](https://bun.sh)** >= 1.3 - JavaScript runtime and package manager. Run `kgwfk` under Bun: walkthrough steps against self-signed or mTLS Gateways rely on TLS options only Bun's `fetch` supports.
+- **[bun](https://bun.sh)** >= 1.3 - JavaScript runtime and package manager
 - **kubectl** - Kubernetes CLI
 - **helm** 3.x - Kubernetes package manager
 - **[Terraform](https://www.terraform.io/)** 1.x - for cloud cluster provisioning
 - **AWS credentials** (EKS only) - permission to create EKS clusters, VPCs, and IAM roles (`aws sts get-caller-identity` should succeed)
 - **Solo Enterprise for kgateway license** - with Developer Portal entitlement
+
+> [!IMPORTANT]
+> Run `kgwfk` under Bun, not Node. Walkthrough steps against self-signed or mTLS Gateways rely on TLS options only Bun's `fetch` supports.
 
 ## Install
 
@@ -46,7 +49,8 @@ export ENTERPRISE_KGATEWAY_LICENSE=your-enterprise-kgateway-license-key
 kgwfk base install -p local-single-cluster
 ```
 
-Prefer a cloud cluster? See [Step-by-Step Workflow](#step-by-step-workflow) below.
+> [!TIP]
+> Prefer a cloud cluster? See [Step-by-Step Workflow](#step-by-step-workflow) below.
 
 ## Configuration
 
@@ -67,7 +71,8 @@ Profiles reference an infra profile via `spec.infra` and an environment via `spe
 
 ### 1. Provision base infrastructure
 
-If you already have a Kubernetes cluster and `kubectl` is pointed at it, skip to step 2.
+> [!TIP]
+> If you already have a Kubernetes cluster and `kubectl` is pointed at it, skip to step 2.
 
 ```bash
 kgwfk base infra cloud provision -p eks-single-cluster
@@ -82,7 +87,10 @@ export ENTERPRISE_KGATEWAY_LICENSE=your-enterprise-kgateway-license-key
 kgwfk base install
 ```
 
-Pick your [installation profile](docs/reference.md#installation-profiles) and follow the prompts. For EKS, use the `eks-enterprise-kgateway-complete` profile - it binds to the `eks-single-cluster` infra profile and `aws-dev` environment automatically. Addons such as Keycloak and telemetry need credentials set as environment variables first, see [docs/reference.md](docs/reference.md#environment-variables).
+Pick your [installation profile](docs/reference.md#installation-profiles) and follow the prompts. For EKS, use the `eks-enterprise-kgateway-complete` profile - it binds to the `eks-single-cluster` infra profile and `aws-dev` environment automatically.
+
+> [!IMPORTANT]
+> Addons such as Keycloak and telemetry need credentials set as environment variables before install. See [docs/reference.md](docs/reference.md#environment-variables).
 
 ### 3. Install use cases
 
@@ -106,6 +114,9 @@ Walkthroughs are guided, full-screen TUI demos that apply resources and verify t
 kgwfk usecase clean -n <usecase> && kgwfk base clean -a
 kgwfk base infra cloud destroy -p eks-single-cluster   # cloud only
 ```
+
+> [!CAUTION]
+> `base infra cloud destroy` tears down the EKS cluster and everything running on it. It cannot be undone.
 
 ## More
 
