@@ -1,0 +1,66 @@
+apiVersion: kgateway.demo/v1
+kind: Walkthrough
+metadata:
+  name: portal-api-key
+  description: Verify a self-service Portal API key actually gates and rate-limits skygate-flights traffic
+spec:
+  environment: local
+  # No preProvision - this rides on the already-deployed `portal-api` use case (run
+  # `kgwfk usecase deploy -n portal-api` first, and generate an API key via the frontend's
+  # self-service credentials page for a subscription to skygate-flights).
+  preProvision: []
+  screens:
+    - name: provide-api-key
+      title: Provide Your API Key
+      narration: |
+        Paste the API key you generated in the Portal frontend (Credentials -> Create API Key), for a subscription to the Skygate Flight Operations API.
+      steps:
+        - kind: prompt
+          label: API key
+          variableName: apiKey
+          mask: true
+
+    - name: authorized-request
+      title: Authorized Request
+      narration: |
+        The same key, sent as the api-key header, reaches skygate-flights through the Gateway - across more than one endpoint, not just one.
+      steps:
+        - kind: http
+          label: GET /v1/airports with the API key
+          description: The API key, sent as the api-key header, is valid for this subscription - the airports endpoint responds normally.
+          url: 'https://{{env.domains.app.skygate}}/v1/airports'
+          headers:
+            api-key: '{{vars.apiKey}}'
+          expectStatus: 200
+        - kind: http
+          label: GET /v1/flights with the same API key
+          description: The same key works across more than one endpoint, not just the one it was tested against first.
+          url: 'https://{{env.domains.app.skygate}}/v1/flights'
+          headers:
+            api-key: '{{vars.apiKey}}'
+          expectStatus: 200
+
+    - name: missing-key-rejected
+      title: No Key, No Access
+      narration: |
+        The identical request, with no api-key header at all, is rejected before it ever reaches skygate.
+      steps:
+        - kind: http
+          label: GET /v1/airports with no API key
+          description: No api-key header at all - the gateway rejects this request before it ever reaches skygate.
+          url: 'https://{{env.domains.app.skygate}}/v1/airports'
+          expectStatus: 401
+
+    - name: rate-limit-burst
+      title: Hitting the Rate Limit
+      narration: |
+        This subscription is limited to 5 requests per minute. A quick burst past that shows the gateway start returning 429s instead of 200s.
+      steps:
+        - kind: traffic-split
+          label: 8 rapid requests
+          description: This subscription allows 5 requests per minute - the last few of this burst come back 429 instead of 200.
+          url: 'https://{{env.domains.app.skygate}}/v1/airports'
+          headers:
+            api-key: '{{vars.apiKey}}'
+          requestCount: 8
+          tallyBy: '$status'

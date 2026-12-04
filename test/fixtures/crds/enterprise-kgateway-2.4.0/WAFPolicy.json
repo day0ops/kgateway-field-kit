@@ -1,0 +1,264 @@
+{
+  "group": "waf.solo.io",
+  "kind": "WAFPolicy",
+  "versions": {
+    "v1alpha1": {
+      "properties": {
+        "apiVersion": { "type": "string" },
+        "kind": { "type": "string" },
+        "metadata": { "type": "object" },
+        "spec": {
+          "properties": {
+            "coreRuleSet": {
+              "properties": {
+                "settings": {
+                  "properties": {
+                    "configMap": {
+                      "properties": {
+                        "keys": { "items": { "type": "string" }, "minItems": 1, "type": "array" },
+                        "name": { "type": "string" },
+                        "namespace": { "type": "string" }
+                      },
+                      "required": ["name", "namespace"],
+                      "type": "object"
+                    },
+                    "inline": { "type": "string" }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "exactly one of the fields in [inline configMap] must be set",
+                      "rule": "[has(self.inline),has(self.configMap)].filter(x,x==true).size() == 1"
+                    }
+                  ]
+                }
+              },
+              "required": ["settings"],
+              "type": "object"
+            },
+            "customDirectives": {
+              "items": {
+                "properties": {
+                  "configMap": {
+                    "properties": {
+                      "keys": { "items": { "type": "string" }, "minItems": 1, "type": "array" },
+                      "name": { "type": "string" },
+                      "namespace": { "type": "string" }
+                    },
+                    "required": ["name", "namespace"],
+                    "type": "object"
+                  },
+                  "inline": { "type": "string" }
+                },
+                "type": "object",
+                "x-kubernetes-validations": [
+                  {
+                    "message": "exactly one of the fields in [inline configMap] must be set",
+                    "rule": "[has(self.inline),has(self.configMap)].filter(x,x==true).size() == 1"
+                  }
+                ]
+              },
+              "maxItems": 16,
+              "minItems": 1,
+              "type": "array"
+            },
+            "customInterventionResponse": {
+              "properties": {
+                "body": { "type": "string" },
+                "headers": {
+                  "properties": {
+                    "setHeaders": {
+                      "items": {
+                        "properties": {
+                          "name": { "minLength": 1, "type": "string" },
+                          "value": { "type": "string" }
+                        },
+                        "required": ["name", "value"],
+                        "type": "object"
+                      },
+                      "maxItems": 32,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "statusCode": {
+                  "format": "int32",
+                  "maximum": 599,
+                  "minimum": 100,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "processingConfig": {
+              "properties": {
+                "request": {
+                  "properties": {
+                    "mode": { "enum": ["Headers", "HeadersAndBody"], "type": "string" }
+                  },
+                  "type": "object"
+                },
+                "response": {
+                  "properties": {
+                    "mode": { "enum": ["None", "Headers", "HeadersAndBody"], "type": "string" }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "ruleEngineSettings": {
+              "properties": {
+                "configMap": {
+                  "properties": {
+                    "keys": { "items": { "type": "string" }, "minItems": 1, "type": "array" },
+                    "name": { "type": "string" },
+                    "namespace": { "type": "string" }
+                  },
+                  "required": ["name", "namespace"],
+                  "type": "object"
+                },
+                "inline": { "type": "string" }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of the fields in [inline configMap] must be set",
+                  "rule": "[has(self.inline),has(self.configMap)].filter(x,x==true).size() == 1"
+                }
+              ]
+            }
+          },
+          "required": ["ruleEngineSettings"],
+          "type": "object"
+        },
+        "status": {
+          "properties": {
+            "ancestors": {
+              "items": {
+                "properties": {
+                  "ancestorRef": {
+                    "properties": {
+                      "group": {
+                        "default": "gateway.networking.k8s.io",
+                        "maxLength": 253,
+                        "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "default": "Gateway",
+                        "maxLength": 63,
+                        "minLength": 1,
+                        "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                        "type": "string"
+                      },
+                      "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                      "namespace": {
+                        "maxLength": 63,
+                        "minLength": 1,
+                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                        "type": "string"
+                      },
+                      "port": {
+                        "format": "int32",
+                        "maximum": 65535,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "sectionName": {
+                        "maxLength": 253,
+                        "minLength": 1,
+                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["name"],
+                    "type": "object"
+                  },
+                  "conditions": {
+                    "items": {
+                      "properties": {
+                        "lastTransitionTime": { "format": "date-time", "type": "string" },
+                        "message": { "maxLength": 32768, "type": "string" },
+                        "observedGeneration": {
+                          "format": "int64",
+                          "maximum": 9223372036854775000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "reason": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                          "type": "string"
+                        },
+                        "status": { "enum": ["True", "False", "Unknown"], "type": "string" },
+                        "type": {
+                          "maxLength": 316,
+                          "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                          "type": "string"
+                        }
+                      },
+                      "required": ["lastTransitionTime", "message", "reason", "status", "type"],
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "type": "array",
+                    "x-kubernetes-list-map-keys": ["type"],
+                    "x-kubernetes-list-type": "map"
+                  },
+                  "controllerName": {
+                    "maxLength": 253,
+                    "minLength": 1,
+                    "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\\/[A-Za-z0-9\\/\\-._~%!$&'()*+,;=:]+$",
+                    "type": "string"
+                  }
+                },
+                "required": ["ancestorRef", "conditions", "controllerName"],
+                "type": "object"
+              },
+              "maxItems": 16,
+              "type": "array"
+            },
+            "conditions": {
+              "items": {
+                "properties": {
+                  "lastTransitionTime": { "format": "date-time", "type": "string" },
+                  "message": { "maxLength": 32768, "type": "string" },
+                  "observedGeneration": {
+                    "format": "int64",
+                    "maximum": 9223372036854775000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                    "type": "string"
+                  },
+                  "status": { "enum": ["True", "False", "Unknown"], "type": "string" },
+                  "type": {
+                    "maxLength": 316,
+                    "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                    "type": "string"
+                  }
+                },
+                "required": ["lastTransitionTime", "message", "reason", "status", "type"],
+                "type": "object"
+              },
+              "type": "array",
+              "x-kubernetes-list-map-keys": ["type"],
+              "x-kubernetes-list-type": "map"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": ["spec"],
+      "type": "object"
+    }
+  }
+}

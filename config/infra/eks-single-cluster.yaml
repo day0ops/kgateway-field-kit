@@ -1,0 +1,19 @@
+apiVersion: kgateway.demo/v1
+kind: InfraProfile
+metadata:
+  name: eks-single-cluster
+  description: Single-cluster EKS for kgateway demos
+spec:
+  provider: eks
+  environment: aws-dev
+  settings:
+    nodes:
+      desired: 2
+      min: 0
+      type: t3.xlarge
+      private: true
+    enable_node_sleep_schedule: true
+    node_sleep_timezone: Australia/Sydney
+  clusters:
+    - name: demo
+      role: management

@@ -1,0 +1,32 @@
+apiVersion: kgateway.demo/v1
+kind: Profile
+metadata:
+  name: enterprise-capabilities-tour
+  description: |
+    Enterprise Kgateway capabilities tour - replicates the 14 labs of
+    solo-io/fe-enterprise-kgateway-workshop in sequence.
+spec:
+  environment: local
+  kgateway:
+    version: '2.4.0'
+    ociRegistry: oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts
+    chart: enterprise-kgateway
+  kgatewayCrds:
+    version: '2.4.0'
+    ociRegistry: oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts
+    chart: enterprise-kgateway-crds
+  gatewayApi:
+    version: v1.6.1
+    channel: standard
+  gateway:
+    gatewayClassName: enterprise-kgateway
+    hostname: '{{env.domains.core.kgateway}}'
+  helmValues: {}
+  addons:
+    - name: cert-manager
+      description: Self-signed certs for the tour's TLS/mTLS/SNI labs
+      namespace: cert-manager
+      version: '{{env.addons.cert-manager.version}}'
+      config:
+        letsencrypt:
+          enabled: false

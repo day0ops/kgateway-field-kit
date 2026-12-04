@@ -1,0 +1,63 @@
+apiVersion: kgateway.demo/v1
+kind: Environment
+metadata:
+  name: aws-dev
+  description: AWS EKS development/demo environment
+spec:
+  aws:
+    region: ap-southeast-2
+  dns:
+    provider: route53
+    parentZone:
+      domain: example.com
+      hostedZoneId: Z0123456789EXAMPLE
+    childZone: aws-dev
+    txtOwnerId: kgw-aws-dev
+  tls:
+    issuer: letsencrypt-dns
+  acme:
+    email: demo@solo.io
+
+  # CIDR allowlist applied to public-facing NLBs (aws-load-balancer-source-ranges).
+  security:
+    vpnSourceRanges:
+      # Checkpoint Harmony SASE documented egress range.
+      - 165.99.148.61/32
+      - 64.226.138.86/32
+
+  gitops:
+    repoURL: https://github.com/day0ops/kgateway-field-kit
+    targetRevision: main
+    basePath: usecases
+    credentialsSecretName: kgw-gitops-repo-creds
+  images:
+    skygate:
+      skygate: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate:v0.3.0
+      portal: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate-portal:v0.1.5
+  addons:
+    cert-manager:
+      version: '1.21.3'
+    external-dns:
+      version: '1.23.0'
+    aws-load-balancer-controller:
+      version: '3.6.2'
+    telemetry:
+      kube-prom-stack:
+        version: '93.1.1'
+      loki:
+        version: '7.5.0'
+      tempo:
+        version: '1.61.3'
+    argocd:
+      version: '10.17.1'
+    dev-portal:
+      version: '2.4.0'
+  domains:
+    core:
+      kgateway: kgw.aws-dev.example.com
+      argocd: argocd.aws-dev.example.com
+      grafana: grafana.aws-dev.example.com
+      keycloak: keycloak.aws-dev.example.com
+    app:
+      skygate: skygate.aws-dev.example.com
+      skygatePortal: portal.aws-dev.example.com

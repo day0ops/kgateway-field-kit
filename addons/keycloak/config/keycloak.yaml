@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: keycloak-secrets
+  namespace: '{{NAMESPACE}}'
+type: Opaque
+stringData:
+  KC_BOOTSTRAP_ADMIN_USERNAME: '{{ADMIN_USERNAME}}'
+  KC_BOOTSTRAP_ADMIN_PASSWORD: '{{ADMIN_PASSWORD}}'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: '{{NAMESPACE}}'
+  labels:
+    app: keycloak
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+  selector:
+    app: keycloak
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: '{{NAMESPACE}}'
+  labels:
+    app: keycloak
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      containers:
+        - name: keycloak
+          image: '{{KEYCLOAK_IMAGE}}'
+          args: ['start-dev']
+          env:
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef: { name: keycloak-secrets, key: KC_BOOTSTRAP_ADMIN_USERNAME }
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: keycloak-secrets, key: KC_BOOTSTRAP_ADMIN_PASSWORD }
+            - name: KC_HEALTH_ENABLED
+              value: 'true'
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              value: jdbc:postgresql://postgres/keycloak
+            - name: KC_DB_USERNAME
+              valueFrom:
+                secretKeyRef: { name: postgres-credentials, key: POSTGRES_USER }
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: postgres-credentials, key: POSTGRES_PASSWORD }
+            - name: KC_HOSTNAME
+              value: '{{KC_HOSTNAME}}'
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9000
+              name: management
+          readinessProbe:
+            # Keycloak 26.x serves /health/* on the separate management interface (port 9000),
+            # not the main HTTP port - confirmed live, port 8080 returns 404 for this path.
+            httpGet: { path: /health/ready, port: 9000 }
+            initialDelaySeconds: 20
+            periodSeconds: 10

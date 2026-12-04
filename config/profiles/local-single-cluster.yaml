@@ -1,0 +1,85 @@
+apiVersion: kgateway.demo/v1
+kind: Profile
+metadata:
+  name: local-single-cluster
+  description: |
+    Single bring-your-own Kubernetes cluster
+    - Keycloak OIDC login
+    - full observability
+spec:
+  environment: local
+
+  kgateway:
+    version: '2.4.0'
+    ociRegistry: oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts
+    chart: enterprise-kgateway
+
+  kgatewayCrds:
+    version: '2.4.0'
+    ociRegistry: oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts
+    chart: enterprise-kgateway-crds
+
+  gatewayApi:
+    version: v1.6.1
+    channel: standard
+
+  gateway:
+    gatewayClassName: enterprise-kgateway
+    hostname: '{{env.domains.core.kgateway}}'
+
+  skygateGateway:
+    hostnames:
+      - '{{env.domains.app.skygate}}'
+      - '{{env.domains.app.skygatePortal}}'
+    includeHttpListener: true
+
+  helmValues: {}
+
+  addons:
+    - name: cert-manager
+      description: Let's Encrypt DNS-01 via Cloudflare for a real public hostname
+      namespace: cert-manager
+      version: '{{env.addons.cert-manager.version}}'
+      config:
+        letsencrypt:
+          enabled: true
+          provider: cloudflare
+          email: '{{env.acme.email}}'
+
+    - name: external-dns
+      description: Automatic DNS record management via Cloudflare
+      namespace: external-dns
+      version: '{{env.addons.external-dns.version}}'
+      config:
+        provider: cloudflare
+        domainFilter: '{{env.dns.parentZone.domain}}'
+        txtOwnerId: '{{env.dns.txtOwnerId}}'
+
+    - name: keycloak
+      description: Bare Keycloak platform, fronted through its own TLS Gateway for OIDC login
+      namespace: keycloak
+      config:
+        hostname: '{{env.domains.core.keycloak}}'
+
+    - name: telemetry
+      description: Prometheus/Grafana/Loki/Tempo platform, Grafana fronted through its own TLS Gateway
+      namespace: telemetry
+      chartVersions: '{{env.addons.telemetry}}'
+      config:
+        grafanaHostname: '{{env.domains.core.grafana}}'
+
+    - name: argocd
+      description: GitOps platform, fronted through its own TLS Gateway
+      namespace: argocd
+      version: '{{env.addons.argocd.version}}'
+      config:
+        hostname: '{{env.domains.core.argocd}}'
+        gitops: '{{env.gitops}}'
+
+    - name: dev-portal
+      description: Solo Developer Portal platform - its /v1 API shares the skygate demo Gateway/hostname with whatever frontend serves /
+      namespace: kgateway-system
+      version: '{{env.addons.dev-portal.version}}'
+      config:
+        hostname: '{{env.domains.app.skygatePortal}}'
+        keycloakRealmUrl: 'https://{{env.domains.core.keycloak}}/realms/kgateway-portal'

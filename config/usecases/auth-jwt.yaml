@@ -1,0 +1,26 @@
+apiVersion: kgateway.demo/v1
+kind: UseCase
+metadata:
+  name: auth-jwt
+  description: JWT via Keycloak protecting skygate's write endpoints, plus /v1/whoami
+spec:
+  environment: local
+  features:
+    - name: auth-jwt-realm
+      config:
+        realm: kgateway-demo
+        clientId: skygate
+        keycloakBaseUrl: 'https://{{env.domains.core.keycloak}}'
+
+    - name: skygate
+      instanceName: skygate-auth
+      config:
+        version: v1
+        color: blue
+        image: '{{env.images.skygate.skygate}}'
+
+    - name: auth-jwt-policy
+      config:
+        realm: kgateway-demo
+        backendName: skygate-auth
+        hostname: '{{env.domains.app.skygate}}'

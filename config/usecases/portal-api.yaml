@@ -1,0 +1,93 @@
+apiVersion: kgateway.demo/v1
+kind: UseCase
+metadata:
+  name: portal-api
+  description: Developer Portal demo for skygate - REST + gRPC catalog, self-service API keys and OAuth clients, custom branded frontend
+  # Before deploying, set SKYGATE_DEMO_PASSWORD (shared password for skygate-admin/skygate-joe/skygate-mike).
+spec:
+  environment: local
+  gitops: true
+  testWith: portal-api-key
+  features:
+    - name: skygate
+      config:
+        version: v1
+        color: blue
+        image: '{{env.images.skygate.skygate}}'
+
+    - name: auth-jwt-realm
+      direct: true
+      config:
+        realm: kgateway-portal
+        clientId: skygate-portal
+        keycloakBaseUrl: 'https://{{env.domains.core.keycloak}}'
+        redirectUris:
+          - 'https://{{env.domains.app.skygatePortal}}/callback'
+          - 'https://{{env.domains.app.skygatePortal}}/logout'
+        webOrigins: ['https://{{env.domains.app.skygatePortal}}']
+        groups: [admin, users]
+        users:
+          - username: skygate-admin
+            email: skygate-admin@skygate.demo
+            firstName: Skygate
+            lastName: Admin
+            groups: [admin]
+          - username: skygate-joe
+            email: skygate-joe@skygate.demo
+            firstName: Joe
+            lastName: Skygate
+            groups: [users]
+          - username: skygate-mike
+            email: skygate-mike@skygate.demo
+            firstName: Mike
+            lastName: Skygate
+            groups: [users]
+
+    - name: portal-api
+      config:
+        backendName: skygate
+        hostname: '{{env.domains.app.skygate}}'
+        portalOrigin: 'https://{{env.domains.app.skygatePortal}}'
+
+    - name: routing-transcoding
+      config:
+        backendName: skygate
+        hostname: '{{env.domains.app.skygate}}'
+        portalOrigin: 'https://{{env.domains.app.skygatePortal}}'
+
+    - name: portal-grpc-catalog
+      config: {}
+
+    - name: portal-api-key-auth
+      config:
+        targetRouteName: portal-api-public
+
+    - name: portal-rate-limit
+      config:
+        targetRouteName: portal-api-public
+
+    - name: portal-frontend
+      config:
+        image: '{{env.images.skygate.portal}}'
+        hostname: '{{env.domains.app.skygatePortal}}'
+        clientId: skygate-portal
+        keycloakBaseUrl: 'https://{{env.domains.core.keycloak}}'
+        realm: kgateway-portal
+
+    - name: portal-demo-data
+      postSync: true
+      config:
+        realm: kgateway-portal
+        clientId: skygate-portal
+        keycloakBaseUrl: 'https://{{env.domains.core.keycloak}}'
+        portalApiUrl: 'https://{{env.domains.app.skygatePortal}}/v1'
+        adminUsername: skygate-admin
+        teams:
+          - owner: skygate-joe
+            teamName: Flight Ops
+            appName: Flights Dashboard
+            apiProductId: skygate-flights
+          - owner: skygate-mike
+            teamName: Lookup Services
+            appName: Lookup Client
+            apiProductId: skygate-flight-lookup

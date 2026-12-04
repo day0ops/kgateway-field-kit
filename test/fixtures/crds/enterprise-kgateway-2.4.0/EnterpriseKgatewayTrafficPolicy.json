@@ -1,0 +1,3944 @@
+{
+  "group": "enterprisekgateway.solo.io",
+  "kind": "EnterpriseKgatewayTrafficPolicy",
+  "versions": {
+    "v1alpha1": {
+      "properties": {
+        "apiVersion": { "type": "string" },
+        "kind": { "type": "string" },
+        "metadata": { "type": "object" },
+        "spec": {
+          "properties": {
+            "acl": {
+              "properties": {
+                "defaultAction": { "enum": ["allow", "deny"], "type": "string" },
+                "denyResponse": {
+                  "properties": {
+                    "blockedByHeaderName": { "maxLength": 256, "minLength": 1, "type": "string" },
+                    "headers": {
+                      "items": {
+                        "properties": {
+                          "name": { "maxLength": 256, "minLength": 1, "type": "string" },
+                          "value": { "maxLength": 4096, "type": "string" }
+                        },
+                        "required": ["name", "value"],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array"
+                    },
+                    "statusCode": {
+                      "format": "int32",
+                      "maximum": 599,
+                      "minimum": 100,
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "at least one of the fields in [statusCode headers blockedByHeaderName] must be set",
+                      "rule": "[has(self.statusCode),has(self.headers),has(self.blockedByHeaderName)].filter(x,x==true).size() >= 1"
+                    }
+                  ]
+                },
+                "rules": {
+                  "items": {
+                    "properties": {
+                      "action": { "enum": ["allow", "deny"], "type": "string" },
+                      "cidrs": {
+                        "items": {
+                          "pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}(\\/([0-9]|[1-2][0-9]|3[0-2]))?$|^((?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,7}:|:(?::[0-9A-Fa-f]{1,4}){1,7}|(?:[0-9A-Fa-f]{1,4}:){1,6}:[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,5}(?::[0-9A-Fa-f]{1,4}){1,2}|(?:[0-9A-Fa-f]{1,4}:){1,4}(?::[0-9A-Fa-f]{1,4}){1,3}|(?:[0-9A-Fa-f]{1,4}:){1,3}(?::[0-9A-Fa-f]{1,4}){1,4}|(?:[0-9A-Fa-f]{1,4}:){1,2}(?::[0-9A-Fa-f]{1,4}){1,5}|[0-9A-Fa-f]{1,4}:(?:(?::[0-9A-Fa-f]{1,4}){1,6})|:(?:(?::[0-9A-Fa-f]{1,4}){1,6}))(\\/(12[0-8]|1[0-1][0-9]|[1-9][0-9]|[0-9]))?$",
+                          "type": "string"
+                        },
+                        "maxItems": 256,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "name": { "maxLength": 256, "type": "string" }
+                    },
+                    "required": ["action", "cidrs"],
+                    "type": "object"
+                  },
+                  "maxItems": 256,
+                  "type": "array"
+                }
+              },
+              "required": ["defaultAction"],
+              "type": "object"
+            },
+            "apiKeyAuth": {
+              "properties": {
+                "clientIdHeader": { "type": "string" },
+                "disable": { "type": "object" },
+                "forwardCredential": { "type": "boolean" },
+                "keySources": {
+                  "items": {
+                    "properties": {
+                      "cookie": { "maxLength": 256, "minLength": 1, "type": "string" },
+                      "header": { "maxLength": 256, "minLength": 1, "type": "string" },
+                      "query": { "maxLength": 256, "minLength": 1, "type": "string" }
+                    },
+                    "type": "object",
+                    "x-kubernetes-validations": [
+                      {
+                        "message": "at least one of the fields in [header query cookie] must be set",
+                        "rule": "[has(self.header),has(self.query),has(self.cookie)].filter(x,x==true).size() >= 1"
+                      }
+                    ]
+                  },
+                  "maxItems": 16,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "secretRef": {
+                  "properties": {
+                    "group": {
+                      "default": "",
+                      "maxLength": 253,
+                      "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "default": "Secret",
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                      "type": "string"
+                    },
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                },
+                "secretSelector": {
+                  "properties": {
+                    "matchLabels": {
+                      "additionalProperties": { "type": "string" },
+                      "type": "object"
+                    }
+                  },
+                  "required": ["matchLabels"],
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of the fields in [secretRef secretSelector disable] must be set",
+                  "rule": "[has(self.secretRef),has(self.secretSelector),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "autoHostRewrite": { "type": "boolean" },
+            "basicAuth": {
+              "properties": {
+                "disable": { "type": "object" },
+                "secretRef": {
+                  "properties": {
+                    "key": { "default": ".htpasswd", "minLength": 1, "type": "string" },
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                },
+                "users": {
+                  "items": { "type": "string" },
+                  "maxItems": 256,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of the fields in [users secretRef disable] must be set",
+                  "rule": "[has(self.users),has(self.secretRef),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "buffer": {
+              "properties": {
+                "disable": { "type": "object" },
+                "filterStage": {
+                  "properties": {
+                    "predicate": {
+                      "default": "During",
+                      "enum": ["Before", "During", "After"],
+                      "type": "string"
+                    },
+                    "stage": {
+                      "enum": ["Fault", "AuthN", "AuthZ", "RateLimit", "Route"],
+                      "type": "string"
+                    },
+                    "weight": {
+                      "default": 0,
+                      "format": "int32",
+                      "maximum": 2147483647,
+                      "minimum": -2147483648,
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["stage"],
+                  "type": "object"
+                },
+                "maxRequestSize": {
+                  "anyOf": [{ "type": "integer" }, { "type": "string" }],
+                  "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                  "x-kubernetes-int-or-string": true,
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "maxRequestSize must be greater than 0 and less than 4Gi",
+                      "rule": "(type(self) == int && int(self) > 0 && int(self) < 4294967296) || (type(self) == string && quantity(self).isGreaterThan(quantity('0')) && quantity(self).isLessThan(quantity('4Gi')))"
+                    }
+                  ]
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "filterStage cannot be set when disable is set",
+                  "rule": "!(has(self.disable) && has(self.filterStage))"
+                },
+                {
+                  "message": "filterStage.weight has no effect for buffer and must be 0: a filter chain carries at most one buffer filter, so there is nothing to break ties against",
+                  "rule": "!has(self.filterStage) || self.filterStage.weight == 0"
+                },
+                {
+                  "message": "exactly one of the fields in [maxRequestSize disable] must be set",
+                  "rule": "[has(self.maxRequestSize),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "compression": {
+              "properties": {
+                "requestDecompression": {
+                  "properties": {
+                    "disable": { "type": "object" },
+                    "libraries": {
+                      "default": ["Gzip"],
+                      "items": { "enum": ["Gzip", "Brotli", "Zstd"], "type": "string" },
+                      "maxItems": 3,
+                      "minItems": 1,
+                      "type": "array",
+                      "x-kubernetes-list-type": "atomic",
+                      "x-kubernetes-validations": [
+                        {
+                          "message": "libraries must not contain duplicates",
+                          "rule": "self.all(x, self.exists_one(y, y == x))"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "responseCompression": {
+                  "properties": {
+                    "disable": { "type": "object" },
+                    "libraries": {
+                      "default": ["Gzip"],
+                      "items": { "enum": ["Gzip", "Brotli", "Zstd"], "type": "string" },
+                      "maxItems": 3,
+                      "minItems": 1,
+                      "type": "array",
+                      "x-kubernetes-list-type": "atomic",
+                      "x-kubernetes-validations": [
+                        {
+                          "message": "libraries must not contain duplicates",
+                          "rule": "self.all(x, self.exists_one(y, y == x))"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "at least one of the fields in [responseCompression requestDecompression] must be set",
+                  "rule": "[has(self.responseCompression),has(self.requestDecompression)].filter(x,x==true).size() >= 1"
+                }
+              ]
+            },
+            "cors": {
+              "properties": {
+                "allowCredentials": { "type": "boolean" },
+                "allowHeaders": {
+                  "items": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9!#$%&'*+\\-.^_\\x60|~]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 64,
+                  "type": "array",
+                  "x-kubernetes-list-type": "set",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "AllowHeaders cannot contain '*' alongside other methods",
+                      "rule": "!('*' in self && self.size() > 1)"
+                    }
+                  ]
+                },
+                "allowMethods": {
+                  "items": {
+                    "enum": [
+                      "GET",
+                      "HEAD",
+                      "POST",
+                      "PUT",
+                      "DELETE",
+                      "CONNECT",
+                      "OPTIONS",
+                      "TRACE",
+                      "PATCH",
+                      "*"
+                    ],
+                    "type": "string"
+                  },
+                  "maxItems": 9,
+                  "type": "array",
+                  "x-kubernetes-list-type": "set",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "AllowMethods cannot contain '*' alongside other methods",
+                      "rule": "!('*' in self && self.size() > 1)"
+                    }
+                  ]
+                },
+                "allowOrigins": {
+                  "items": {
+                    "maxLength": 253,
+                    "minLength": 1,
+                    "pattern": "(^\\*$)|(^(http(s)?):\\/\\/(((\\*\\.)?([a-zA-Z0-9\\-]+\\.)*[a-zA-Z0-9-]+|\\*)(:([0-9]{1,5}))?)$)",
+                    "type": "string"
+                  },
+                  "maxItems": 64,
+                  "type": "array",
+                  "x-kubernetes-list-type": "set",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "AllowOrigins cannot contain '*' alongside other origins",
+                      "rule": "!('*' in self && self.size() > 1)"
+                    }
+                  ]
+                },
+                "disable": { "type": "object" },
+                "exposeHeaders": {
+                  "items": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9!#$%&'*+\\-.^_\\x60|~]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 64,
+                  "type": "array",
+                  "x-kubernetes-list-type": "set"
+                },
+                "maxAge": {
+                  "default": 5,
+                  "format": "int32",
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-preserve-unknown-fields": true
+            },
+            "csrf": {
+              "properties": {
+                "additionalOrigins": {
+                  "items": {
+                    "properties": {
+                      "contains": { "type": "string" },
+                      "exact": { "type": "string" },
+                      "ignoreCase": { "type": "boolean" },
+                      "prefix": { "type": "string" },
+                      "safeRegex": { "type": "string" },
+                      "suffix": { "type": "string" }
+                    },
+                    "type": "object",
+                    "x-kubernetes-validations": [
+                      {
+                        "message": "exactly one of the fields in [exact prefix suffix contains safeRegex] must be set",
+                        "rule": "[has(self.exact),has(self.prefix),has(self.suffix),has(self.contains),has(self.safeRegex)].filter(x,x==true).size() == 1"
+                      }
+                    ]
+                  },
+                  "maxItems": 16,
+                  "type": "array"
+                },
+                "percentageEnabled": {
+                  "format": "int32",
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "percentageShadowed": {
+                  "format": "int32",
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "at most one of the fields in [percentageEnabled percentageShadowed] may be set",
+                  "rule": "[has(self.percentageEnabled),has(self.percentageShadowed)].filter(x,x==true).size() <= 1"
+                }
+              ]
+            },
+            "entDLP": {
+              "properties": {
+                "actions": {
+                  "items": {
+                    "properties": {
+                      "custom": {
+                        "properties": {
+                          "maskChar": {
+                            "default": "X",
+                            "maxLength": 1,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "percent": {
+                            "default": 75,
+                            "format": "int32",
+                            "maximum": 100,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "regexActions": {
+                            "items": {
+                              "properties": {
+                                "regex": { "minLength": 1, "type": "string" },
+                                "subgroup": {
+                                  "format": "int32",
+                                  "maximum": 2147483647,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": ["regex"],
+                              "type": "object"
+                            },
+                            "minItems": 1,
+                            "type": "array"
+                          }
+                        },
+                        "required": ["regexActions"],
+                        "type": "object"
+                      },
+                      "keyValue": {
+                        "properties": {
+                          "keyToMask": { "minLength": 1, "type": "string" },
+                          "maskChar": {
+                            "default": "X",
+                            "maxLength": 1,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "percent": {
+                            "default": 75,
+                            "format": "int32",
+                            "maximum": 100,
+                            "minimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": ["keyToMask"],
+                        "type": "object"
+                      },
+                      "preset": {
+                        "enum": [
+                          "SSN",
+                          "Mastercard",
+                          "Visa",
+                          "Amex",
+                          "Discover",
+                          "JCB",
+                          "DinersClub",
+                          "CreditCardTrackers",
+                          "AllCreditCards"
+                        ],
+                        "type": "string"
+                      },
+                      "shadow": { "default": false, "type": "boolean" }
+                    },
+                    "type": "object",
+                    "x-kubernetes-validations": [
+                      {
+                        "message": "exactly one of the fields in [preset custom keyValue] must be set",
+                        "rule": "[has(self.preset),has(self.custom),has(self.keyValue)].filter(x,x==true).size() == 1"
+                      }
+                    ]
+                  },
+                  "maxItems": 32,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "targets": {
+                  "items": { "enum": ["ResponseBody", "AccessLogs"], "type": "string" },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": ["actions", "targets"],
+              "type": "object"
+            },
+            "entExtAuth": {
+              "properties": {
+                "authConfigRef": {
+                  "properties": {
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                },
+                "disable": { "type": "object" },
+                "extensionRef": {
+                  "properties": {
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of the fields in [authConfigRef disable] must be set",
+                  "rule": "[has(self.authConfigRef),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "entGrpcJsonTranscoder": {
+              "properties": {
+                "autoMapping": { "type": "boolean" },
+                "convertGrpcStatus": { "type": "boolean" },
+                "disable": { "type": "object" },
+                "ignoreUnknownQueryParameters": { "type": "boolean" },
+                "ignoredQueryParameters": {
+                  "items": { "maxLength": 256, "minLength": 1, "type": "string" },
+                  "maxItems": 64,
+                  "type": "array",
+                  "x-kubernetes-list-type": "set"
+                },
+                "matchIncomingRequestRoute": { "default": true, "type": "boolean" },
+                "printOptions": {
+                  "properties": {
+                    "addWhitespace": { "type": "boolean" },
+                    "alwaysPrintEnumsAsInts": { "type": "boolean" },
+                    "alwaysPrintPrimitiveFields": { "type": "boolean" },
+                    "preserveProtoFieldNames": { "type": "boolean" }
+                  },
+                  "type": "object"
+                },
+                "protoDescriptorBin": {
+                  "format": "byte",
+                  "maxLength": 1398104,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "protoDescriptorConfigMap": {
+                  "properties": {
+                    "key": { "type": "string" },
+                    "name": { "minLength": 1, "type": "string" },
+                    "namespace": { "type": "string" }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                },
+                "services": {
+                  "items": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                    "type": "string"
+                  },
+                  "maxItems": 64,
+                  "type": "array",
+                  "x-kubernetes-list-type": "set"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "services is required unless disable is set",
+                  "rule": "has(self.disable) || (has(self.services) && size(self.services) > 0)"
+                },
+                {
+                  "message": "exactly one of the fields in [protoDescriptorBin protoDescriptorConfigMap disable] must be set",
+                  "rule": "[has(self.protoDescriptorBin),has(self.protoDescriptorConfigMap),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "entHeaderSanitization": {
+              "properties": {
+                "response": {
+                  "properties": {
+                    "allowlist": {
+                      "items": {
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9!#$%&'*+\\-.^_\\x60|~]+$",
+                        "type": "string"
+                      },
+                      "maxItems": 256,
+                      "type": "array"
+                    },
+                    "filterStage": {
+                      "properties": {
+                        "predicate": {
+                          "default": "During",
+                          "enum": ["Before", "During", "After"],
+                          "type": "string"
+                        },
+                        "stage": {
+                          "enum": ["Fault", "AuthN", "AuthZ", "RateLimit", "Route"],
+                          "type": "string"
+                        },
+                        "weight": {
+                          "default": 0,
+                          "format": "int32",
+                          "maximum": 2147483647,
+                          "minimum": -2147483648,
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["stage"],
+                      "type": "object"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "exactly one of the fields in [allowlist] must be set",
+                      "rule": "[has(self.allowlist)].filter(x,x==true).size() == 1"
+                    }
+                  ]
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "at least one of the fields in [response] must be set",
+                  "rule": "[has(self.response)].filter(x,x==true).size() >= 1"
+                }
+              ]
+            },
+            "entJWT": {
+              "properties": {
+                "afterExtAuth": {
+                  "properties": {
+                    "disable": { "type": "object" },
+                    "providers": {
+                      "additionalProperties": {
+                        "properties": {
+                          "attachFailedStatusToMetadata": { "type": "string" },
+                          "audiences": { "items": { "type": "string" }, "type": "array" },
+                          "claimsToHeaders": {
+                            "items": {
+                              "properties": {
+                                "append": { "type": "boolean" },
+                                "claim": { "type": "string" },
+                                "header": { "type": "string" }
+                              },
+                              "required": ["claim", "header"],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "clockSkewSeconds": {
+                            "format": "int32",
+                            "maximum": 2147483647,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "issuer": { "type": "string" },
+                          "jwks": {
+                            "properties": {
+                              "local": {
+                                "properties": { "key": { "type": "string" } },
+                                "required": ["key"],
+                                "type": "object"
+                              },
+                              "remote": {
+                                "properties": {
+                                  "asyncFetch": {
+                                    "properties": {
+                                      "failedRefetchDuration": {
+                                        "maxLength": 32,
+                                        "type": "string",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "invalid duration value",
+                                            "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                          },
+                                          {
+                                            "message": "failedRefetchDuration must be at least 1ms.",
+                                            "rule": "duration(self) >= duration('1ms')"
+                                          }
+                                        ]
+                                      },
+                                      "fastListener": { "type": "boolean" }
+                                    },
+                                    "type": "object"
+                                  },
+                                  "backendRef": {
+                                    "properties": {
+                                      "group": {
+                                        "default": "",
+                                        "maxLength": 253,
+                                        "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                                        "type": "string"
+                                      },
+                                      "kind": {
+                                        "default": "Service",
+                                        "maxLength": 63,
+                                        "minLength": 1,
+                                        "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "maxLength": 253,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "namespace": {
+                                        "maxLength": 63,
+                                        "minLength": 1,
+                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                                        "type": "string"
+                                      },
+                                      "port": {
+                                        "format": "int32",
+                                        "maximum": 65535,
+                                        "minimum": 1,
+                                        "type": "integer"
+                                      },
+                                      "weight": {
+                                        "default": 1,
+                                        "format": "int32",
+                                        "maximum": 1000000,
+                                        "minimum": 0,
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": ["name"],
+                                    "type": "object",
+                                    "x-kubernetes-validations": [
+                                      {
+                                        "message": "Must have port for Service reference",
+                                        "rule": "(size(self.group) == 0 && self.kind == 'Service') ? has(self.port) : true"
+                                      }
+                                    ]
+                                  },
+                                  "cacheDuration": {
+                                    "maxLength": 32,
+                                    "type": "string",
+                                    "x-kubernetes-validations": [
+                                      {
+                                        "message": "invalid duration value",
+                                        "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                      },
+                                      {
+                                        "message": "cacheDuration must be at least 1ms.",
+                                        "rule": "duration(self) >= duration('1ms')"
+                                      }
+                                    ]
+                                  },
+                                  "retryPolicy": {
+                                    "properties": {
+                                      "backOff": {
+                                        "properties": {
+                                          "baseInterval": {
+                                            "maxLength": 32,
+                                            "type": "string",
+                                            "x-kubernetes-validations": [
+                                              {
+                                                "message": "invalid duration value",
+                                                "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                              },
+                                              {
+                                                "message": "baseInterval must be at least 1ms.",
+                                                "rule": "duration(self) >= duration('1ms')"
+                                              }
+                                            ]
+                                          },
+                                          "maxInterval": {
+                                            "maxLength": 32,
+                                            "type": "string",
+                                            "x-kubernetes-validations": [
+                                              {
+                                                "message": "invalid duration value",
+                                                "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                              },
+                                              {
+                                                "message": "maxInterval must be at least 1ms.",
+                                                "rule": "duration(self) >= duration('1ms')"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "required": ["baseInterval"],
+                                        "type": "object",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "maxInterval must be greater than or equal to baseInterval.",
+                                            "rule": "!has(self.maxInterval) || duration(self.maxInterval) >= duration(self.baseInterval)"
+                                          }
+                                        ]
+                                      },
+                                      "numRetries": {
+                                        "format": "int32",
+                                        "maximum": 2147483647,
+                                        "minimum": 1,
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "type": "object"
+                                  },
+                                  "timeout": {
+                                    "maxLength": 32,
+                                    "type": "string",
+                                    "x-kubernetes-validations": [
+                                      {
+                                        "message": "invalid duration value",
+                                        "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                      },
+                                      {
+                                        "message": "timeout must be at least 1ms.",
+                                        "rule": "duration(self) >= duration('1ms')"
+                                      }
+                                    ]
+                                  },
+                                  "url": {
+                                    "pattern": "^(http|https):\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*(:\\d+)?\\/.*$",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["backendRef", "url"],
+                                "type": "object"
+                              }
+                            },
+                            "type": "object",
+                            "x-kubernetes-validations": [
+                              {
+                                "message": "exactly one of the fields in [local remote] must be set",
+                                "rule": "[has(self.local),has(self.remote)].filter(x,x==true).size() == 1"
+                              }
+                            ]
+                          },
+                          "keepToken": { "type": "boolean" },
+                          "tokenSource": {
+                            "properties": {
+                              "headers": {
+                                "items": {
+                                  "properties": {
+                                    "header": {
+                                      "type": "string",
+                                      "x-kubernetes-validations": [
+                                        {
+                                          "message": "header must not be empty",
+                                          "rule": "self != ''"
+                                        }
+                                      ]
+                                    },
+                                    "prefix": { "type": "string" }
+                                  },
+                                  "required": ["header"],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "queryParams": { "items": { "type": "string" }, "type": "array" }
+                            },
+                            "type": "object"
+                          }
+                        },
+                        "required": ["jwks"],
+                        "type": "object"
+                      },
+                      "maxProperties": 32,
+                      "type": "object"
+                    },
+                    "validationPolicy": {
+                      "enum": ["RequireValid", "AllowMissing", "AllowMissingOrFailed"],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "providers can not be set if disable is set",
+                      "rule": "!has(self.providers) || !has(self.disable)"
+                    },
+                    {
+                      "message": "validationPolicy can not be set if disable is set",
+                      "rule": "!has(self.validationPolicy) || !has(self.disable)"
+                    }
+                  ]
+                },
+                "beforeExtAuth": {
+                  "properties": {
+                    "disable": { "type": "object" },
+                    "providers": {
+                      "additionalProperties": {
+                        "properties": {
+                          "attachFailedStatusToMetadata": { "type": "string" },
+                          "audiences": { "items": { "type": "string" }, "type": "array" },
+                          "claimsToHeaders": {
+                            "items": {
+                              "properties": {
+                                "append": { "type": "boolean" },
+                                "claim": { "type": "string" },
+                                "header": { "type": "string" }
+                              },
+                              "required": ["claim", "header"],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "clockSkewSeconds": {
+                            "format": "int32",
+                            "maximum": 2147483647,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "issuer": { "type": "string" },
+                          "jwks": {
+                            "properties": {
+                              "local": {
+                                "properties": { "key": { "type": "string" } },
+                                "required": ["key"],
+                                "type": "object"
+                              },
+                              "remote": {
+                                "properties": {
+                                  "asyncFetch": {
+                                    "properties": {
+                                      "failedRefetchDuration": {
+                                        "maxLength": 32,
+                                        "type": "string",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "invalid duration value",
+                                            "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                          },
+                                          {
+                                            "message": "failedRefetchDuration must be at least 1ms.",
+                                            "rule": "duration(self) >= duration('1ms')"
+                                          }
+                                        ]
+                                      },
+                                      "fastListener": { "type": "boolean" }
+                                    },
+                                    "type": "object"
+                                  },
+                                  "backendRef": {
+                                    "properties": {
+                                      "group": {
+                                        "default": "",
+                                        "maxLength": 253,
+                                        "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                                        "type": "string"
+                                      },
+                                      "kind": {
+                                        "default": "Service",
+                                        "maxLength": 63,
+                                        "minLength": 1,
+                                        "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "maxLength": 253,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "namespace": {
+                                        "maxLength": 63,
+                                        "minLength": 1,
+                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                                        "type": "string"
+                                      },
+                                      "port": {
+                                        "format": "int32",
+                                        "maximum": 65535,
+                                        "minimum": 1,
+                                        "type": "integer"
+                                      },
+                                      "weight": {
+                                        "default": 1,
+                                        "format": "int32",
+                                        "maximum": 1000000,
+                                        "minimum": 0,
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": ["name"],
+                                    "type": "object",
+                                    "x-kubernetes-validations": [
+                                      {
+                                        "message": "Must have port for Service reference",
+                                        "rule": "(size(self.group) == 0 && self.kind == 'Service') ? has(self.port) : true"
+                                      }
+                                    ]
+                                  },
+                                  "cacheDuration": {
+                                    "maxLength": 32,
+                                    "type": "string",
+                                    "x-kubernetes-validations": [
+                                      {
+                                        "message": "invalid duration value",
+                                        "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                      },
+                                      {
+                                        "message": "cacheDuration must be at least 1ms.",
+                                        "rule": "duration(self) >= duration('1ms')"
+                                      }
+                                    ]
+                                  },
+                                  "retryPolicy": {
+                                    "properties": {
+                                      "backOff": {
+                                        "properties": {
+                                          "baseInterval": {
+                                            "maxLength": 32,
+                                            "type": "string",
+                                            "x-kubernetes-validations": [
+                                              {
+                                                "message": "invalid duration value",
+                                                "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                              },
+                                              {
+                                                "message": "baseInterval must be at least 1ms.",
+                                                "rule": "duration(self) >= duration('1ms')"
+                                              }
+                                            ]
+                                          },
+                                          "maxInterval": {
+                                            "maxLength": 32,
+                                            "type": "string",
+                                            "x-kubernetes-validations": [
+                                              {
+                                                "message": "invalid duration value",
+                                                "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                              },
+                                              {
+                                                "message": "maxInterval must be at least 1ms.",
+                                                "rule": "duration(self) >= duration('1ms')"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "required": ["baseInterval"],
+                                        "type": "object",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "maxInterval must be greater than or equal to baseInterval.",
+                                            "rule": "!has(self.maxInterval) || duration(self.maxInterval) >= duration(self.baseInterval)"
+                                          }
+                                        ]
+                                      },
+                                      "numRetries": {
+                                        "format": "int32",
+                                        "maximum": 2147483647,
+                                        "minimum": 1,
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "type": "object"
+                                  },
+                                  "timeout": {
+                                    "maxLength": 32,
+                                    "type": "string",
+                                    "x-kubernetes-validations": [
+                                      {
+                                        "message": "invalid duration value",
+                                        "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                                      },
+                                      {
+                                        "message": "timeout must be at least 1ms.",
+                                        "rule": "duration(self) >= duration('1ms')"
+                                      }
+                                    ]
+                                  },
+                                  "url": {
+                                    "pattern": "^(http|https):\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*(:\\d+)?\\/.*$",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["backendRef", "url"],
+                                "type": "object"
+                              }
+                            },
+                            "type": "object",
+                            "x-kubernetes-validations": [
+                              {
+                                "message": "exactly one of the fields in [local remote] must be set",
+                                "rule": "[has(self.local),has(self.remote)].filter(x,x==true).size() == 1"
+                              }
+                            ]
+                          },
+                          "keepToken": { "type": "boolean" },
+                          "tokenSource": {
+                            "properties": {
+                              "headers": {
+                                "items": {
+                                  "properties": {
+                                    "header": {
+                                      "type": "string",
+                                      "x-kubernetes-validations": [
+                                        {
+                                          "message": "header must not be empty",
+                                          "rule": "self != ''"
+                                        }
+                                      ]
+                                    },
+                                    "prefix": { "type": "string" }
+                                  },
+                                  "required": ["header"],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "queryParams": { "items": { "type": "string" }, "type": "array" }
+                            },
+                            "type": "object"
+                          }
+                        },
+                        "required": ["jwks"],
+                        "type": "object"
+                      },
+                      "maxProperties": 32,
+                      "type": "object"
+                    },
+                    "validationPolicy": {
+                      "enum": ["RequireValid", "AllowMissing", "AllowMissingOrFailed"],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "providers can not be set if disable is set",
+                      "rule": "!has(self.providers) || !has(self.disable)"
+                    },
+                    {
+                      "message": "validationPolicy can not be set if disable is set",
+                      "rule": "!has(self.validationPolicy) || !has(self.disable)"
+                    }
+                  ]
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "for staged JWT usage, at least one stage must be set",
+                  "rule": "has(self.afterExtAuth) || has(self.beforeExtAuth)"
+                }
+              ]
+            },
+            "entRBAC": {
+              "properties": {
+                "disable": { "type": "object" },
+                "policies": {
+                  "additionalProperties": {
+                    "properties": {
+                      "nestedClaimDelimiter": { "type": "string" },
+                      "permissions": {
+                        "properties": {
+                          "methods": { "items": { "type": "string" }, "type": "array" },
+                          "pathPrefix": { "minLength": 1, "type": "string" }
+                        },
+                        "type": "object"
+                      },
+                      "principals": {
+                        "items": {
+                          "properties": {
+                            "jwtPrincipal": {
+                              "properties": {
+                                "claims": {
+                                  "additionalProperties": { "type": "string" },
+                                  "type": "object"
+                                },
+                                "matcher": {
+                                  "enum": [
+                                    "ExactString",
+                                    "Boolean",
+                                    "ListContains",
+                                    "SpaceDelimitedStringContains"
+                                  ],
+                                  "type": "string"
+                                },
+                                "provider": { "minLength": 1, "type": "string" }
+                              },
+                              "required": ["claims"],
+                              "type": "object"
+                            }
+                          },
+                          "required": ["jwtPrincipal"],
+                          "type": "object"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    },
+                    "required": ["principals"],
+                    "type": "object"
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of the fields in [disable policies] must be set",
+                  "rule": "[has(self.disable),has(self.policies)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "entRateLimit": {
+              "properties": {
+                "global": {
+                  "properties": {
+                    "extensionRef": {
+                      "properties": {
+                        "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                        "namespace": {
+                          "maxLength": 63,
+                          "minLength": 1,
+                          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                          "type": "string"
+                        }
+                      },
+                      "required": ["name"],
+                      "type": "object"
+                    },
+                    "rateLimitConfigRefs": {
+                      "items": {
+                        "properties": {
+                          "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                          "namespace": {
+                            "maxLength": 63,
+                            "minLength": 1,
+                            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                            "type": "string"
+                          }
+                        },
+                        "required": ["name"],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "required": ["rateLimitConfigRefs"],
+                  "type": "object"
+                }
+              },
+              "required": ["global"],
+              "type": "object"
+            },
+            "entTransformation": {
+              "properties": {
+                "awsLambda": {
+                  "properties": {
+                    "requestFormat": { "enum": ["APIGateway"], "type": "string" },
+                    "responseFormat": { "enum": ["APIGateway"], "type": "string" }
+                  },
+                  "type": "object"
+                },
+                "stages": {
+                  "properties": {
+                    "early": {
+                      "properties": {
+                        "requests": {
+                          "items": {
+                            "properties": {
+                              "clearRouteCache": { "type": "boolean" },
+                              "matcher": {
+                                "properties": {
+                                  "caseSensitive": { "default": true, "type": "boolean" },
+                                  "connect": { "type": "boolean" },
+                                  "grpc": { "type": "boolean" },
+                                  "headers": {
+                                    "items": {
+                                      "properties": {
+                                        "invertMatch": { "type": "boolean" },
+                                        "name": { "type": "string" },
+                                        "regex": { "type": "boolean" },
+                                        "value": { "type": "string" }
+                                      },
+                                      "required": ["name"],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "methods": {
+                                    "items": { "type": "string" },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "path": { "maxLength": 1024, "minLength": 1, "type": "string" },
+                                  "prefix": { "maxLength": 1024, "minLength": 1, "type": "string" },
+                                  "queryParameters": {
+                                    "items": {
+                                      "properties": {
+                                        "name": { "type": "string" },
+                                        "regex": { "type": "boolean" },
+                                        "value": { "type": "string" }
+                                      },
+                                      "required": ["name"],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "regex": {
+                                    "properties": { "regex": { "type": "string" } },
+                                    "required": ["regex"],
+                                    "type": "object"
+                                  },
+                                  "tlsContext": {
+                                    "properties": {
+                                      "presented": { "type": "boolean" },
+                                      "validated": { "type": "boolean" }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "at most one of the fields in [prefix path regex connect] may be set",
+                                    "rule": "[has(self.prefix),has(self.path),has(self.regex),has(self.connect)].filter(x,x==true).size() <= 1"
+                                  }
+                                ]
+                              },
+                              "transformation": {
+                                "properties": {
+                                  "headerBody": {
+                                    "properties": { "addRequestMetadata": { "type": "boolean" } },
+                                    "type": "object"
+                                  },
+                                  "template": {
+                                    "properties": {
+                                      "advancedTemplates": { "type": "boolean" },
+                                      "bodyTransformation": {
+                                        "properties": {
+                                          "body": { "type": "string" },
+                                          "mergeJsonKeys": {
+                                            "additionalProperties": {
+                                              "properties": {
+                                                "overrideEmpty": { "type": "boolean" },
+                                                "tmpl": { "type": "string" }
+                                              },
+                                              "required": ["tmpl"],
+                                              "type": "object"
+                                            },
+                                            "type": "object"
+                                          },
+                                          "type": {
+                                            "enum": [
+                                              "Body",
+                                              "Passthrough",
+                                              "MergeExtractorsToBody",
+                                              "MergeJsonKeys"
+                                            ],
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": ["type"],
+                                        "type": "object",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "body must be set when type is Body",
+                                            "rule": "self.type == 'Body' ? has(self.body) : true"
+                                          },
+                                          {
+                                            "message": "mergeJsonKeys must be set when type is MergeJsonKeys",
+                                            "rule": "self.type == 'MergeJsonKeys' ? has(self.mergeJsonKeys) : true"
+                                          },
+                                          {
+                                            "message": "at most one of the fields in [body mergeJsonKeys] may be set",
+                                            "rule": "[has(self.body),has(self.mergeJsonKeys)].filter(x,x==true).size() <= 1"
+                                          }
+                                        ]
+                                      },
+                                      "dynamicMetadataValues": {
+                                        "items": {
+                                          "properties": {
+                                            "jsonToProto": { "type": "boolean" },
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "metadataNamespace": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "escapeCharacters": {
+                                        "enum": ["Escape", "DontEscape"],
+                                        "type": "string"
+                                      },
+                                      "extractors": {
+                                        "additionalProperties": {
+                                          "properties": {
+                                            "body": { "type": "boolean" },
+                                            "header": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "mode": {
+                                              "default": "Extract",
+                                              "enum": ["Extract", "SingleReplace", "ReplaceAll"],
+                                              "type": "string"
+                                            },
+                                            "regex": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "replacementText": { "type": "string" },
+                                            "subgroup": {
+                                              "format": "int32",
+                                              "maximum": 2147483647,
+                                              "minimum": 0,
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "required": ["regex"],
+                                          "type": "object",
+                                          "x-kubernetes-validations": [
+                                            {
+                                              "message": "at most one of the fields in [body header] may be set",
+                                              "rule": "[has(self.body),has(self.header)].filter(x,x==true).size() <= 1"
+                                            }
+                                          ]
+                                        },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headers": {
+                                        "additionalProperties": { "type": "string" },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headersToAppend": {
+                                        "items": {
+                                          "properties": {
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "headersToRemove": {
+                                        "items": { "type": "string" },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "ignoreErrorOnParse": { "type": "boolean" },
+                                      "parseBodyBehavior": {
+                                        "default": "ParseAsJson",
+                                        "enum": ["ParseAsJson", "DontParse"],
+                                        "type": "string"
+                                      },
+                                      "spanTransformer": {
+                                        "properties": { "name": { "type": "string" } },
+                                        "required": ["name"],
+                                        "type": "object"
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "exactly one of the fields in [template headerBody] must be set",
+                                    "rule": "[has(self.template),has(self.headerBody)].filter(x,x==true).size() == 1"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["transformation"],
+                            "type": "object"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        },
+                        "responses": {
+                          "items": {
+                            "properties": {
+                              "matchers": {
+                                "items": {
+                                  "properties": {
+                                    "invertMatch": { "type": "boolean" },
+                                    "name": { "type": "string" },
+                                    "regex": { "type": "boolean" },
+                                    "value": { "type": "string" }
+                                  },
+                                  "required": ["name"],
+                                  "type": "object"
+                                },
+                                "maxItems": 32,
+                                "type": "array"
+                              },
+                              "responseCodeDetails": { "type": "string" },
+                              "transformation": {
+                                "properties": {
+                                  "headerBody": {
+                                    "properties": { "addRequestMetadata": { "type": "boolean" } },
+                                    "type": "object"
+                                  },
+                                  "template": {
+                                    "properties": {
+                                      "advancedTemplates": { "type": "boolean" },
+                                      "bodyTransformation": {
+                                        "properties": {
+                                          "body": { "type": "string" },
+                                          "mergeJsonKeys": {
+                                            "additionalProperties": {
+                                              "properties": {
+                                                "overrideEmpty": { "type": "boolean" },
+                                                "tmpl": { "type": "string" }
+                                              },
+                                              "required": ["tmpl"],
+                                              "type": "object"
+                                            },
+                                            "type": "object"
+                                          },
+                                          "type": {
+                                            "enum": [
+                                              "Body",
+                                              "Passthrough",
+                                              "MergeExtractorsToBody",
+                                              "MergeJsonKeys"
+                                            ],
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": ["type"],
+                                        "type": "object",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "body must be set when type is Body",
+                                            "rule": "self.type == 'Body' ? has(self.body) : true"
+                                          },
+                                          {
+                                            "message": "mergeJsonKeys must be set when type is MergeJsonKeys",
+                                            "rule": "self.type == 'MergeJsonKeys' ? has(self.mergeJsonKeys) : true"
+                                          },
+                                          {
+                                            "message": "at most one of the fields in [body mergeJsonKeys] may be set",
+                                            "rule": "[has(self.body),has(self.mergeJsonKeys)].filter(x,x==true).size() <= 1"
+                                          }
+                                        ]
+                                      },
+                                      "dynamicMetadataValues": {
+                                        "items": {
+                                          "properties": {
+                                            "jsonToProto": { "type": "boolean" },
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "metadataNamespace": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "escapeCharacters": {
+                                        "enum": ["Escape", "DontEscape"],
+                                        "type": "string"
+                                      },
+                                      "extractors": {
+                                        "additionalProperties": {
+                                          "properties": {
+                                            "body": { "type": "boolean" },
+                                            "header": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "mode": {
+                                              "default": "Extract",
+                                              "enum": ["Extract", "SingleReplace", "ReplaceAll"],
+                                              "type": "string"
+                                            },
+                                            "regex": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "replacementText": { "type": "string" },
+                                            "subgroup": {
+                                              "format": "int32",
+                                              "maximum": 2147483647,
+                                              "minimum": 0,
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "required": ["regex"],
+                                          "type": "object",
+                                          "x-kubernetes-validations": [
+                                            {
+                                              "message": "at most one of the fields in [body header] may be set",
+                                              "rule": "[has(self.body),has(self.header)].filter(x,x==true).size() <= 1"
+                                            }
+                                          ]
+                                        },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headers": {
+                                        "additionalProperties": { "type": "string" },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headersToAppend": {
+                                        "items": {
+                                          "properties": {
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "headersToRemove": {
+                                        "items": { "type": "string" },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "ignoreErrorOnParse": { "type": "boolean" },
+                                      "parseBodyBehavior": {
+                                        "default": "ParseAsJson",
+                                        "enum": ["ParseAsJson", "DontParse"],
+                                        "type": "string"
+                                      },
+                                      "spanTransformer": {
+                                        "properties": { "name": { "type": "string" } },
+                                        "required": ["name"],
+                                        "type": "object"
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "exactly one of the fields in [template headerBody] must be set",
+                                    "rule": "[has(self.template),has(self.headerBody)].filter(x,x==true).size() == 1"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["transformation"],
+                            "type": "object"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "escapeCharacters": { "enum": ["Escape", "DontEscape"], "type": "string" },
+                    "logRequestResponseInfo": { "type": "boolean" },
+                    "postRouting": {
+                      "properties": {
+                        "requests": {
+                          "items": {
+                            "properties": {
+                              "clearRouteCache": { "type": "boolean" },
+                              "matcher": {
+                                "properties": {
+                                  "caseSensitive": { "default": true, "type": "boolean" },
+                                  "connect": { "type": "boolean" },
+                                  "grpc": { "type": "boolean" },
+                                  "headers": {
+                                    "items": {
+                                      "properties": {
+                                        "invertMatch": { "type": "boolean" },
+                                        "name": { "type": "string" },
+                                        "regex": { "type": "boolean" },
+                                        "value": { "type": "string" }
+                                      },
+                                      "required": ["name"],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "methods": {
+                                    "items": { "type": "string" },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "path": { "maxLength": 1024, "minLength": 1, "type": "string" },
+                                  "prefix": { "maxLength": 1024, "minLength": 1, "type": "string" },
+                                  "queryParameters": {
+                                    "items": {
+                                      "properties": {
+                                        "name": { "type": "string" },
+                                        "regex": { "type": "boolean" },
+                                        "value": { "type": "string" }
+                                      },
+                                      "required": ["name"],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "regex": {
+                                    "properties": { "regex": { "type": "string" } },
+                                    "required": ["regex"],
+                                    "type": "object"
+                                  },
+                                  "tlsContext": {
+                                    "properties": {
+                                      "presented": { "type": "boolean" },
+                                      "validated": { "type": "boolean" }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "at most one of the fields in [prefix path regex connect] may be set",
+                                    "rule": "[has(self.prefix),has(self.path),has(self.regex),has(self.connect)].filter(x,x==true).size() <= 1"
+                                  }
+                                ]
+                              },
+                              "transformation": {
+                                "properties": {
+                                  "headerBody": {
+                                    "properties": { "addRequestMetadata": { "type": "boolean" } },
+                                    "type": "object"
+                                  },
+                                  "template": {
+                                    "properties": {
+                                      "advancedTemplates": { "type": "boolean" },
+                                      "bodyTransformation": {
+                                        "properties": {
+                                          "body": { "type": "string" },
+                                          "mergeJsonKeys": {
+                                            "additionalProperties": {
+                                              "properties": {
+                                                "overrideEmpty": { "type": "boolean" },
+                                                "tmpl": { "type": "string" }
+                                              },
+                                              "required": ["tmpl"],
+                                              "type": "object"
+                                            },
+                                            "type": "object"
+                                          },
+                                          "type": {
+                                            "enum": [
+                                              "Body",
+                                              "Passthrough",
+                                              "MergeExtractorsToBody",
+                                              "MergeJsonKeys"
+                                            ],
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": ["type"],
+                                        "type": "object",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "body must be set when type is Body",
+                                            "rule": "self.type == 'Body' ? has(self.body) : true"
+                                          },
+                                          {
+                                            "message": "mergeJsonKeys must be set when type is MergeJsonKeys",
+                                            "rule": "self.type == 'MergeJsonKeys' ? has(self.mergeJsonKeys) : true"
+                                          },
+                                          {
+                                            "message": "at most one of the fields in [body mergeJsonKeys] may be set",
+                                            "rule": "[has(self.body),has(self.mergeJsonKeys)].filter(x,x==true).size() <= 1"
+                                          }
+                                        ]
+                                      },
+                                      "dynamicMetadataValues": {
+                                        "items": {
+                                          "properties": {
+                                            "jsonToProto": { "type": "boolean" },
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "metadataNamespace": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "escapeCharacters": {
+                                        "enum": ["Escape", "DontEscape"],
+                                        "type": "string"
+                                      },
+                                      "extractors": {
+                                        "additionalProperties": {
+                                          "properties": {
+                                            "body": { "type": "boolean" },
+                                            "header": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "mode": {
+                                              "default": "Extract",
+                                              "enum": ["Extract", "SingleReplace", "ReplaceAll"],
+                                              "type": "string"
+                                            },
+                                            "regex": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "replacementText": { "type": "string" },
+                                            "subgroup": {
+                                              "format": "int32",
+                                              "maximum": 2147483647,
+                                              "minimum": 0,
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "required": ["regex"],
+                                          "type": "object",
+                                          "x-kubernetes-validations": [
+                                            {
+                                              "message": "at most one of the fields in [body header] may be set",
+                                              "rule": "[has(self.body),has(self.header)].filter(x,x==true).size() <= 1"
+                                            }
+                                          ]
+                                        },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headers": {
+                                        "additionalProperties": { "type": "string" },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headersToAppend": {
+                                        "items": {
+                                          "properties": {
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "headersToRemove": {
+                                        "items": { "type": "string" },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "ignoreErrorOnParse": { "type": "boolean" },
+                                      "parseBodyBehavior": {
+                                        "default": "ParseAsJson",
+                                        "enum": ["ParseAsJson", "DontParse"],
+                                        "type": "string"
+                                      },
+                                      "spanTransformer": {
+                                        "properties": { "name": { "type": "string" } },
+                                        "required": ["name"],
+                                        "type": "object"
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "exactly one of the fields in [template headerBody] must be set",
+                                    "rule": "[has(self.template),has(self.headerBody)].filter(x,x==true).size() == 1"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["transformation"],
+                            "type": "object"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        },
+                        "responses": {
+                          "items": {
+                            "properties": {
+                              "matchers": {
+                                "items": {
+                                  "properties": {
+                                    "invertMatch": { "type": "boolean" },
+                                    "name": { "type": "string" },
+                                    "regex": { "type": "boolean" },
+                                    "value": { "type": "string" }
+                                  },
+                                  "required": ["name"],
+                                  "type": "object"
+                                },
+                                "maxItems": 32,
+                                "type": "array"
+                              },
+                              "responseCodeDetails": { "type": "string" },
+                              "transformation": {
+                                "properties": {
+                                  "headerBody": {
+                                    "properties": { "addRequestMetadata": { "type": "boolean" } },
+                                    "type": "object"
+                                  },
+                                  "template": {
+                                    "properties": {
+                                      "advancedTemplates": { "type": "boolean" },
+                                      "bodyTransformation": {
+                                        "properties": {
+                                          "body": { "type": "string" },
+                                          "mergeJsonKeys": {
+                                            "additionalProperties": {
+                                              "properties": {
+                                                "overrideEmpty": { "type": "boolean" },
+                                                "tmpl": { "type": "string" }
+                                              },
+                                              "required": ["tmpl"],
+                                              "type": "object"
+                                            },
+                                            "type": "object"
+                                          },
+                                          "type": {
+                                            "enum": [
+                                              "Body",
+                                              "Passthrough",
+                                              "MergeExtractorsToBody",
+                                              "MergeJsonKeys"
+                                            ],
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": ["type"],
+                                        "type": "object",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "body must be set when type is Body",
+                                            "rule": "self.type == 'Body' ? has(self.body) : true"
+                                          },
+                                          {
+                                            "message": "mergeJsonKeys must be set when type is MergeJsonKeys",
+                                            "rule": "self.type == 'MergeJsonKeys' ? has(self.mergeJsonKeys) : true"
+                                          },
+                                          {
+                                            "message": "at most one of the fields in [body mergeJsonKeys] may be set",
+                                            "rule": "[has(self.body),has(self.mergeJsonKeys)].filter(x,x==true).size() <= 1"
+                                          }
+                                        ]
+                                      },
+                                      "dynamicMetadataValues": {
+                                        "items": {
+                                          "properties": {
+                                            "jsonToProto": { "type": "boolean" },
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "metadataNamespace": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "escapeCharacters": {
+                                        "enum": ["Escape", "DontEscape"],
+                                        "type": "string"
+                                      },
+                                      "extractors": {
+                                        "additionalProperties": {
+                                          "properties": {
+                                            "body": { "type": "boolean" },
+                                            "header": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "mode": {
+                                              "default": "Extract",
+                                              "enum": ["Extract", "SingleReplace", "ReplaceAll"],
+                                              "type": "string"
+                                            },
+                                            "regex": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "replacementText": { "type": "string" },
+                                            "subgroup": {
+                                              "format": "int32",
+                                              "maximum": 2147483647,
+                                              "minimum": 0,
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "required": ["regex"],
+                                          "type": "object",
+                                          "x-kubernetes-validations": [
+                                            {
+                                              "message": "at most one of the fields in [body header] may be set",
+                                              "rule": "[has(self.body),has(self.header)].filter(x,x==true).size() <= 1"
+                                            }
+                                          ]
+                                        },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headers": {
+                                        "additionalProperties": { "type": "string" },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headersToAppend": {
+                                        "items": {
+                                          "properties": {
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "headersToRemove": {
+                                        "items": { "type": "string" },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "ignoreErrorOnParse": { "type": "boolean" },
+                                      "parseBodyBehavior": {
+                                        "default": "ParseAsJson",
+                                        "enum": ["ParseAsJson", "DontParse"],
+                                        "type": "string"
+                                      },
+                                      "spanTransformer": {
+                                        "properties": { "name": { "type": "string" } },
+                                        "required": ["name"],
+                                        "type": "object"
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "exactly one of the fields in [template headerBody] must be set",
+                                    "rule": "[has(self.template),has(self.headerBody)].filter(x,x==true).size() == 1"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["transformation"],
+                            "type": "object"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "regular": {
+                      "properties": {
+                        "requests": {
+                          "items": {
+                            "properties": {
+                              "clearRouteCache": { "type": "boolean" },
+                              "matcher": {
+                                "properties": {
+                                  "caseSensitive": { "default": true, "type": "boolean" },
+                                  "connect": { "type": "boolean" },
+                                  "grpc": { "type": "boolean" },
+                                  "headers": {
+                                    "items": {
+                                      "properties": {
+                                        "invertMatch": { "type": "boolean" },
+                                        "name": { "type": "string" },
+                                        "regex": { "type": "boolean" },
+                                        "value": { "type": "string" }
+                                      },
+                                      "required": ["name"],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "methods": {
+                                    "items": { "type": "string" },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "path": { "maxLength": 1024, "minLength": 1, "type": "string" },
+                                  "prefix": { "maxLength": 1024, "minLength": 1, "type": "string" },
+                                  "queryParameters": {
+                                    "items": {
+                                      "properties": {
+                                        "name": { "type": "string" },
+                                        "regex": { "type": "boolean" },
+                                        "value": { "type": "string" }
+                                      },
+                                      "required": ["name"],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 32,
+                                    "type": "array"
+                                  },
+                                  "regex": {
+                                    "properties": { "regex": { "type": "string" } },
+                                    "required": ["regex"],
+                                    "type": "object"
+                                  },
+                                  "tlsContext": {
+                                    "properties": {
+                                      "presented": { "type": "boolean" },
+                                      "validated": { "type": "boolean" }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "at most one of the fields in [prefix path regex connect] may be set",
+                                    "rule": "[has(self.prefix),has(self.path),has(self.regex),has(self.connect)].filter(x,x==true).size() <= 1"
+                                  }
+                                ]
+                              },
+                              "transformation": {
+                                "properties": {
+                                  "headerBody": {
+                                    "properties": { "addRequestMetadata": { "type": "boolean" } },
+                                    "type": "object"
+                                  },
+                                  "template": {
+                                    "properties": {
+                                      "advancedTemplates": { "type": "boolean" },
+                                      "bodyTransformation": {
+                                        "properties": {
+                                          "body": { "type": "string" },
+                                          "mergeJsonKeys": {
+                                            "additionalProperties": {
+                                              "properties": {
+                                                "overrideEmpty": { "type": "boolean" },
+                                                "tmpl": { "type": "string" }
+                                              },
+                                              "required": ["tmpl"],
+                                              "type": "object"
+                                            },
+                                            "type": "object"
+                                          },
+                                          "type": {
+                                            "enum": [
+                                              "Body",
+                                              "Passthrough",
+                                              "MergeExtractorsToBody",
+                                              "MergeJsonKeys"
+                                            ],
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": ["type"],
+                                        "type": "object",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "body must be set when type is Body",
+                                            "rule": "self.type == 'Body' ? has(self.body) : true"
+                                          },
+                                          {
+                                            "message": "mergeJsonKeys must be set when type is MergeJsonKeys",
+                                            "rule": "self.type == 'MergeJsonKeys' ? has(self.mergeJsonKeys) : true"
+                                          },
+                                          {
+                                            "message": "at most one of the fields in [body mergeJsonKeys] may be set",
+                                            "rule": "[has(self.body),has(self.mergeJsonKeys)].filter(x,x==true).size() <= 1"
+                                          }
+                                        ]
+                                      },
+                                      "dynamicMetadataValues": {
+                                        "items": {
+                                          "properties": {
+                                            "jsonToProto": { "type": "boolean" },
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "metadataNamespace": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "escapeCharacters": {
+                                        "enum": ["Escape", "DontEscape"],
+                                        "type": "string"
+                                      },
+                                      "extractors": {
+                                        "additionalProperties": {
+                                          "properties": {
+                                            "body": { "type": "boolean" },
+                                            "header": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "mode": {
+                                              "default": "Extract",
+                                              "enum": ["Extract", "SingleReplace", "ReplaceAll"],
+                                              "type": "string"
+                                            },
+                                            "regex": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "replacementText": { "type": "string" },
+                                            "subgroup": {
+                                              "format": "int32",
+                                              "maximum": 2147483647,
+                                              "minimum": 0,
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "required": ["regex"],
+                                          "type": "object",
+                                          "x-kubernetes-validations": [
+                                            {
+                                              "message": "at most one of the fields in [body header] may be set",
+                                              "rule": "[has(self.body),has(self.header)].filter(x,x==true).size() <= 1"
+                                            }
+                                          ]
+                                        },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headers": {
+                                        "additionalProperties": { "type": "string" },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headersToAppend": {
+                                        "items": {
+                                          "properties": {
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "headersToRemove": {
+                                        "items": { "type": "string" },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "ignoreErrorOnParse": { "type": "boolean" },
+                                      "parseBodyBehavior": {
+                                        "default": "ParseAsJson",
+                                        "enum": ["ParseAsJson", "DontParse"],
+                                        "type": "string"
+                                      },
+                                      "spanTransformer": {
+                                        "properties": { "name": { "type": "string" } },
+                                        "required": ["name"],
+                                        "type": "object"
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "exactly one of the fields in [template headerBody] must be set",
+                                    "rule": "[has(self.template),has(self.headerBody)].filter(x,x==true).size() == 1"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["transformation"],
+                            "type": "object"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        },
+                        "responses": {
+                          "items": {
+                            "properties": {
+                              "matchers": {
+                                "items": {
+                                  "properties": {
+                                    "invertMatch": { "type": "boolean" },
+                                    "name": { "type": "string" },
+                                    "regex": { "type": "boolean" },
+                                    "value": { "type": "string" }
+                                  },
+                                  "required": ["name"],
+                                  "type": "object"
+                                },
+                                "maxItems": 32,
+                                "type": "array"
+                              },
+                              "responseCodeDetails": { "type": "string" },
+                              "transformation": {
+                                "properties": {
+                                  "headerBody": {
+                                    "properties": { "addRequestMetadata": { "type": "boolean" } },
+                                    "type": "object"
+                                  },
+                                  "template": {
+                                    "properties": {
+                                      "advancedTemplates": { "type": "boolean" },
+                                      "bodyTransformation": {
+                                        "properties": {
+                                          "body": { "type": "string" },
+                                          "mergeJsonKeys": {
+                                            "additionalProperties": {
+                                              "properties": {
+                                                "overrideEmpty": { "type": "boolean" },
+                                                "tmpl": { "type": "string" }
+                                              },
+                                              "required": ["tmpl"],
+                                              "type": "object"
+                                            },
+                                            "type": "object"
+                                          },
+                                          "type": {
+                                            "enum": [
+                                              "Body",
+                                              "Passthrough",
+                                              "MergeExtractorsToBody",
+                                              "MergeJsonKeys"
+                                            ],
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": ["type"],
+                                        "type": "object",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "body must be set when type is Body",
+                                            "rule": "self.type == 'Body' ? has(self.body) : true"
+                                          },
+                                          {
+                                            "message": "mergeJsonKeys must be set when type is MergeJsonKeys",
+                                            "rule": "self.type == 'MergeJsonKeys' ? has(self.mergeJsonKeys) : true"
+                                          },
+                                          {
+                                            "message": "at most one of the fields in [body mergeJsonKeys] may be set",
+                                            "rule": "[has(self.body),has(self.mergeJsonKeys)].filter(x,x==true).size() <= 1"
+                                          }
+                                        ]
+                                      },
+                                      "dynamicMetadataValues": {
+                                        "items": {
+                                          "properties": {
+                                            "jsonToProto": { "type": "boolean" },
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "metadataNamespace": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "escapeCharacters": {
+                                        "enum": ["Escape", "DontEscape"],
+                                        "type": "string"
+                                      },
+                                      "extractors": {
+                                        "additionalProperties": {
+                                          "properties": {
+                                            "body": { "type": "boolean" },
+                                            "header": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "mode": {
+                                              "default": "Extract",
+                                              "enum": ["Extract", "SingleReplace", "ReplaceAll"],
+                                              "type": "string"
+                                            },
+                                            "regex": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "replacementText": { "type": "string" },
+                                            "subgroup": {
+                                              "format": "int32",
+                                              "maximum": 2147483647,
+                                              "minimum": 0,
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "required": ["regex"],
+                                          "type": "object",
+                                          "x-kubernetes-validations": [
+                                            {
+                                              "message": "at most one of the fields in [body header] may be set",
+                                              "rule": "[has(self.body),has(self.header)].filter(x,x==true).size() <= 1"
+                                            }
+                                          ]
+                                        },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headers": {
+                                        "additionalProperties": { "type": "string" },
+                                        "maxProperties": 32,
+                                        "type": "object"
+                                      },
+                                      "headersToAppend": {
+                                        "items": {
+                                          "properties": {
+                                            "key": {
+                                              "maxLength": 4096,
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            "value": { "type": "string" }
+                                          },
+                                          "required": ["key", "value"],
+                                          "type": "object"
+                                        },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "headersToRemove": {
+                                        "items": { "type": "string" },
+                                        "maxItems": 32,
+                                        "type": "array"
+                                      },
+                                      "ignoreErrorOnParse": { "type": "boolean" },
+                                      "parseBodyBehavior": {
+                                        "default": "ParseAsJson",
+                                        "enum": ["ParseAsJson", "DontParse"],
+                                        "type": "string"
+                                      },
+                                      "spanTransformer": {
+                                        "properties": { "name": { "type": "string" } },
+                                        "required": ["name"],
+                                        "type": "object"
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object",
+                                "x-kubernetes-validations": [
+                                  {
+                                    "message": "exactly one of the fields in [template headerBody] must be set",
+                                    "rule": "[has(self.template),has(self.headerBody)].filter(x,x==true).size() == 1"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["transformation"],
+                            "type": "object"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "entWAF": {
+              "properties": {
+                "disable": { "type": "object" },
+                "wafPolicyRef": {
+                  "properties": {
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                },
+                "wafServerRef": {
+                  "properties": {
+                    "group": {
+                      "default": "",
+                      "maxLength": 253,
+                      "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "default": "Service",
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                      "type": "string"
+                    },
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    },
+                    "port": { "format": "int32", "maximum": 65535, "minimum": 1, "type": "integer" }
+                  },
+                  "required": ["name"],
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "Must have port for Service reference",
+                      "rule": "(size(self.group) == 0 && self.kind == 'Service') ? has(self.port) : true"
+                    }
+                  ]
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "at most one of the fields in [wafServerRef disable] may be set",
+                  "rule": "[has(self.wafServerRef),has(self.disable)].filter(x,x==true).size() <= 1"
+                },
+                {
+                  "message": "exactly one of the fields in [wafPolicyRef disable] must be set",
+                  "rule": "[has(self.wafPolicyRef),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "extAuth": {
+              "properties": {
+                "contextExtensions": {
+                  "additionalProperties": { "type": "string" },
+                  "type": "object"
+                },
+                "disable": { "type": "object" },
+                "extensionRef": {
+                  "properties": {
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                },
+                "withRequestBody": {
+                  "properties": {
+                    "allowPartialMessage": { "default": false, "type": "boolean" },
+                    "maxRequestBytes": {
+                      "format": "int32",
+                      "maximum": 2147483647,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "packAsBytes": { "default": false, "type": "boolean" }
+                  },
+                  "required": ["maxRequestBytes"],
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of the fields in [extensionRef disable] must be set",
+                  "rule": "[has(self.extensionRef),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "extProc": {
+              "properties": {
+                "disable": { "type": "object" },
+                "extensionRef": {
+                  "properties": {
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                },
+                "processingMode": {
+                  "properties": {
+                    "requestBodyMode": {
+                      "default": "NONE",
+                      "enum": [
+                        "NONE",
+                        "STREAMED",
+                        "BUFFERED",
+                        "BUFFERED_PARTIAL",
+                        "FULL_DUPLEX_STREAMED"
+                      ],
+                      "type": "string"
+                    },
+                    "requestHeaderMode": {
+                      "default": "SEND",
+                      "enum": ["DEFAULT", "SEND", "SKIP"],
+                      "type": "string"
+                    },
+                    "requestTrailerMode": {
+                      "default": "SKIP",
+                      "enum": ["DEFAULT", "SEND", "SKIP"],
+                      "type": "string"
+                    },
+                    "responseBodyMode": {
+                      "default": "NONE",
+                      "enum": [
+                        "NONE",
+                        "STREAMED",
+                        "BUFFERED",
+                        "BUFFERED_PARTIAL",
+                        "FULL_DUPLEX_STREAMED"
+                      ],
+                      "type": "string"
+                    },
+                    "responseHeaderMode": {
+                      "default": "SEND",
+                      "enum": ["DEFAULT", "SEND", "SKIP"],
+                      "type": "string"
+                    },
+                    "responseTrailerMode": {
+                      "default": "SKIP",
+                      "enum": ["DEFAULT", "SEND", "SKIP"],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of the fields in [extensionRef disable] must be set",
+                  "rule": "[has(self.extensionRef),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "faultInjection": {
+              "properties": {
+                "abort": {
+                  "properties": {
+                    "grpcStatus": {
+                      "format": "int32",
+                      "maximum": 16,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "httpStatus": {
+                      "format": "int32",
+                      "maximum": 599,
+                      "minimum": 200,
+                      "type": "integer"
+                    },
+                    "percentage": {
+                      "default": 100,
+                      "format": "int32",
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "exactly one of the fields in [httpStatus grpcStatus] must be set",
+                      "rule": "[has(self.httpStatus),has(self.grpcStatus)].filter(x,x==true).size() == 1"
+                    }
+                  ]
+                },
+                "delay": {
+                  "properties": {
+                    "fixedDelay": {
+                      "maxLength": 32,
+                      "type": "string",
+                      "x-kubernetes-validations": [
+                        {
+                          "message": "invalid duration value",
+                          "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                        },
+                        {
+                          "message": "must be at least 1ms",
+                          "rule": "duration(self) >= duration('1ms')"
+                        },
+                        {
+                          "message": "must not exceed 1h",
+                          "rule": "duration(self) <= duration('1h')"
+                        }
+                      ]
+                    },
+                    "percentage": {
+                      "default": 100,
+                      "format": "int32",
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["fixedDelay"],
+                  "type": "object"
+                },
+                "disable": { "type": "object" },
+                "maxActiveFaults": {
+                  "format": "uint32",
+                  "maximum": 4294967295,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "responseRateLimit": {
+                  "properties": {
+                    "kbitsPerSecond": {
+                      "format": "int64",
+                      "maximum": 9223372036854775000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "percentage": {
+                      "default": 100,
+                      "format": "int32",
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["kbitsPerSecond"],
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "at least one of the fields in [delay abort responseRateLimit disable] must be set",
+                  "rule": "[has(self.delay),has(self.abort),has(self.responseRateLimit),has(self.disable)].filter(x,x==true).size() >= 1"
+                }
+              ]
+            },
+            "headerModifiers": {
+              "properties": {
+                "request": {
+                  "properties": {
+                    "add": {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[A-Za-z0-9!#$%&'*+\\-.^_\\x60|~]+$",
+                            "type": "string"
+                          },
+                          "secretRef": {
+                            "properties": {
+                              "key": {
+                                "maxLength": 253,
+                                "minLength": 1,
+                                "pattern": "^[-._a-zA-Z0-9]+$",
+                                "type": "string"
+                              },
+                              "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                              "namespace": {
+                                "maxLength": 63,
+                                "minLength": 1,
+                                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                                "type": "string"
+                              }
+                            },
+                            "required": ["name"],
+                            "type": "object"
+                          },
+                          "value": {
+                            "maxLength": 4096,
+                            "minLength": 1,
+                            "pattern": "^[!-~]+([\\t ]?[!-~]+)*$",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object",
+                        "x-kubernetes-validations": [
+                          {
+                            "message": "name is required when using an inline value",
+                            "rule": "has(self.value) ? has(self.name) : true"
+                          },
+                          {
+                            "message": "exactly one of the fields in [value secretRef] must be set",
+                            "rule": "[has(self.value),has(self.secretRef)].filter(x,x==true).size() == 1"
+                          }
+                        ]
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "atomic"
+                    },
+                    "remove": {
+                      "items": { "type": "string" },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "set"
+                    },
+                    "set": {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[A-Za-z0-9!#$%&'*+\\-.^_\\x60|~]+$",
+                            "type": "string"
+                          },
+                          "secretRef": {
+                            "properties": {
+                              "key": {
+                                "maxLength": 253,
+                                "minLength": 1,
+                                "pattern": "^[-._a-zA-Z0-9]+$",
+                                "type": "string"
+                              },
+                              "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                              "namespace": {
+                                "maxLength": 63,
+                                "minLength": 1,
+                                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                                "type": "string"
+                              }
+                            },
+                            "required": ["name"],
+                            "type": "object"
+                          },
+                          "value": {
+                            "maxLength": 4096,
+                            "minLength": 1,
+                            "pattern": "^[!-~]+([\\t ]?[!-~]+)*$",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object",
+                        "x-kubernetes-validations": [
+                          {
+                            "message": "name is required when using an inline value",
+                            "rule": "has(self.value) ? has(self.name) : true"
+                          },
+                          {
+                            "message": "exactly one of the fields in [value secretRef] must be set",
+                            "rule": "[has(self.value),has(self.secretRef)].filter(x,x==true).size() == 1"
+                          }
+                        ]
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "atomic"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "at least one of the fields in [set add remove] must be set",
+                      "rule": "[has(self.set),has(self.add),has(self.remove)].filter(x,x==true).size() >= 1"
+                    }
+                  ]
+                },
+                "response": {
+                  "properties": {
+                    "add": {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[A-Za-z0-9!#$%&'*+\\-.^_\\x60|~]+$",
+                            "type": "string"
+                          },
+                          "secretRef": {
+                            "properties": {
+                              "key": {
+                                "maxLength": 253,
+                                "minLength": 1,
+                                "pattern": "^[-._a-zA-Z0-9]+$",
+                                "type": "string"
+                              },
+                              "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                              "namespace": {
+                                "maxLength": 63,
+                                "minLength": 1,
+                                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                                "type": "string"
+                              }
+                            },
+                            "required": ["name"],
+                            "type": "object"
+                          },
+                          "value": {
+                            "maxLength": 4096,
+                            "minLength": 1,
+                            "pattern": "^[!-~]+([\\t ]?[!-~]+)*$",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object",
+                        "x-kubernetes-validations": [
+                          {
+                            "message": "name is required when using an inline value",
+                            "rule": "has(self.value) ? has(self.name) : true"
+                          },
+                          {
+                            "message": "exactly one of the fields in [value secretRef] must be set",
+                            "rule": "[has(self.value),has(self.secretRef)].filter(x,x==true).size() == 1"
+                          }
+                        ]
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "atomic"
+                    },
+                    "remove": {
+                      "items": { "type": "string" },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "set"
+                    },
+                    "set": {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[A-Za-z0-9!#$%&'*+\\-.^_\\x60|~]+$",
+                            "type": "string"
+                          },
+                          "secretRef": {
+                            "properties": {
+                              "key": {
+                                "maxLength": 253,
+                                "minLength": 1,
+                                "pattern": "^[-._a-zA-Z0-9]+$",
+                                "type": "string"
+                              },
+                              "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                              "namespace": {
+                                "maxLength": 63,
+                                "minLength": 1,
+                                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                                "type": "string"
+                              }
+                            },
+                            "required": ["name"],
+                            "type": "object"
+                          },
+                          "value": {
+                            "maxLength": 4096,
+                            "minLength": 1,
+                            "pattern": "^[!-~]+([\\t ]?[!-~]+)*$",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object",
+                        "x-kubernetes-validations": [
+                          {
+                            "message": "name is required when using an inline value",
+                            "rule": "has(self.value) ? has(self.name) : true"
+                          },
+                          {
+                            "message": "exactly one of the fields in [value secretRef] must be set",
+                            "rule": "[has(self.value),has(self.secretRef)].filter(x,x==true).size() == 1"
+                          }
+                        ]
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "atomic"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "at least one of the fields in [set add remove] must be set",
+                      "rule": "[has(self.set),has(self.add),has(self.remove)].filter(x,x==true).size() >= 1"
+                    }
+                  ]
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "at least one of the fields in [request response] must be set",
+                  "rule": "[has(self.request),has(self.response)].filter(x,x==true).size() >= 1"
+                }
+              ]
+            },
+            "httpUpgrade": {
+              "items": {
+                "properties": {
+                  "connect": {
+                    "properties": { "terminate": { "type": "boolean" } },
+                    "type": "object"
+                  },
+                  "type": { "maxLength": 256, "minLength": 1, "type": "string" }
+                },
+                "required": ["type"],
+                "type": "object",
+                "x-kubernetes-validations": [
+                  {
+                    "message": "connect configuration is only allowed when type is CONNECT",
+                    "rule": "!has(self.connect) || self.type.lowerAscii() == 'connect'"
+                  }
+                ]
+              },
+              "maxItems": 16,
+              "type": "array",
+              "x-kubernetes-list-map-keys": ["type"],
+              "x-kubernetes-list-type": "map"
+            },
+            "internalRedirect": {
+              "properties": {
+                "allowCrossSchemeRedirect": { "type": "boolean" },
+                "maxRedirects": {
+                  "format": "uint32",
+                  "maximum": 4294967295,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "redirectResponseCodes": {
+                  "items": {
+                    "enum": [301, 302, 303, 307, 308],
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "redirectResponseCodes must not contain duplicates",
+                      "rule": "self.all(c, self.exists_one(c2, c2 == c))"
+                    }
+                  ]
+                },
+                "responseHeadersToCopy": {
+                  "items": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9!#$%&'*+\\-.^_\\x60|~]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 16,
+                  "minItems": 1,
+                  "type": "array",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "responseHeadersToCopy must not contain duplicates",
+                      "rule": "self.all(h, self.exists_one(h2, h2 == h))"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "jwtAuth": {
+              "properties": {
+                "disable": { "type": "object" },
+                "extensionRef": {
+                  "properties": {
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "exactly one of the fields in [extensionRef disable] must be set",
+                  "rule": "[has(self.extensionRef),has(self.disable)].filter(x,x==true).size() == 1"
+                }
+              ]
+            },
+            "oauth2": {
+              "properties": {
+                "extensionRef": {
+                  "properties": {
+                    "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                    "namespace": {
+                      "maxLength": 63,
+                      "minLength": 1,
+                      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name"],
+                  "type": "object"
+                }
+              },
+              "required": ["extensionRef"],
+              "type": "object"
+            },
+            "rateLimit": {
+              "properties": {
+                "global": {
+                  "properties": {
+                    "descriptors": {
+                      "items": {
+                        "properties": {
+                          "entries": {
+                            "items": {
+                              "properties": {
+                                "generic": {
+                                  "properties": {
+                                    "key": { "minLength": 1, "type": "string" },
+                                    "value": { "minLength": 1, "type": "string" }
+                                  },
+                                  "required": ["key", "value"],
+                                  "type": "object"
+                                },
+                                "header": { "minLength": 1, "type": "string" },
+                                "type": {
+                                  "enum": ["Generic", "Header", "RemoteAddress", "Path"],
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["type"],
+                              "type": "object",
+                              "x-kubernetes-validations": [
+                                {
+                                  "message": "exactly one entry type must be specified",
+                                  "rule": "(has(self.type) && (self.type == 'Generic' && has(self.generic) && !has(self.header)) || (self.type == 'Header' && has(self.header) && !has(self.generic)) || (self.type == 'RemoteAddress' && !has(self.generic) && !has(self.header)) || (self.type == 'Path' && !has(self.generic) && !has(self.header)))"
+                                }
+                              ]
+                            },
+                            "minItems": 1,
+                            "type": "array"
+                          }
+                        },
+                        "required": ["entries"],
+                        "type": "object"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "extensionRef": {
+                      "properties": {
+                        "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                        "namespace": {
+                          "maxLength": 63,
+                          "minLength": 1,
+                          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                          "type": "string"
+                        }
+                      },
+                      "required": ["name"],
+                      "type": "object"
+                    }
+                  },
+                  "required": ["descriptors", "extensionRef"],
+                  "type": "object"
+                },
+                "local": {
+                  "properties": {
+                    "percentEnabled": {
+                      "format": "int32",
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "percentEnforced": {
+                      "format": "int32",
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "shareAcrossGateway": { "type": "boolean" },
+                    "tokenBucket": {
+                      "properties": {
+                        "fillInterval": {
+                          "maxLength": 32,
+                          "type": "string",
+                          "x-kubernetes-validations": [
+                            {
+                              "message": "invalid duration value",
+                              "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                            },
+                            {
+                              "message": "must be at least 50ms",
+                              "rule": "duration(self) >= duration('50ms')"
+                            }
+                          ]
+                        },
+                        "maxTokens": {
+                          "format": "int32",
+                          "maximum": 2147483647,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "tokensPerFill": {
+                          "default": 1,
+                          "format": "int32",
+                          "maximum": 2147483647,
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["fillInterval", "maxTokens"],
+                      "type": "object"
+                    }
+                  },
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "shareAcrossGateway requires tokenBucket to be set",
+                      "rule": "!has(self.shareAcrossGateway) || !self.shareAcrossGateway || has(self.tokenBucket)"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "rbac": {
+              "properties": {
+                "action": { "default": "Allow", "enum": ["Allow", "Deny"], "type": "string" },
+                "policy": {
+                  "properties": {
+                    "matchExpressions": {
+                      "items": { "maxLength": 16384, "minLength": 1, "type": "string" },
+                      "maxItems": 256,
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "required": ["matchExpressions"],
+                  "type": "object"
+                }
+              },
+              "required": ["policy"],
+              "type": "object"
+            },
+            "requestMirror": {
+              "minProperties": 1,
+              "properties": {
+                "disableShadowHostSuffixAppend": { "type": "boolean" },
+                "hostRewriteLiteral": { "minLength": 1, "type": "string" }
+              },
+              "type": "object"
+            },
+            "retry": {
+              "properties": {
+                "attempts": {
+                  "default": 1,
+                  "format": "int32",
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "backoffBaseInterval": {
+                  "default": "25ms",
+                  "maxLength": 32,
+                  "type": "string",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "invalid duration value",
+                      "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                    },
+                    {
+                      "message": "retry.backoffBaseInterval must be at least 1ms.",
+                      "rule": "duration(self) >= duration('1ms')"
+                    }
+                  ]
+                },
+                "perTryTimeout": {
+                  "maxLength": 32,
+                  "type": "string",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "invalid duration value",
+                      "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                    },
+                    {
+                      "message": "retry.perTryTimeout must be at least 1ms.",
+                      "rule": "duration(self) >= duration('1ms')"
+                    }
+                  ]
+                },
+                "retryOn": {
+                  "items": {
+                    "enum": [
+                      "5xx",
+                      "gateway-error",
+                      "reset",
+                      "reset-before-request",
+                      "connect-failure",
+                      "envoy-ratelimited",
+                      "retriable-4xx",
+                      "refused-stream",
+                      "retriable-status-codes",
+                      "http3-post-connect-failure",
+                      "cancelled",
+                      "deadline-exceeded",
+                      "internal",
+                      "resource-exhausted",
+                      "unavailable"
+                    ],
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "statusCodes": {
+                  "items": { "maximum": 599, "minimum": 400, "type": "integer" },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "retryOn or statusCodes must be set.",
+                  "rule": "has(self.retryOn) || has(self.statusCodes)"
+                }
+              ]
+            },
+            "statPrefix": {
+              "maxLength": 256,
+              "minLength": 1,
+              "pattern": "^([a-zA-Z0-9_%.-]|\\{\\{\\s*(route_name|route_namespace|rule_name)\\s*\\}\\})+$",
+              "type": "string"
+            },
+            "targetRefs": {
+              "items": {
+                "properties": {
+                  "group": {
+                    "maxLength": 253,
+                    "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "maxLength": 63,
+                    "minLength": 1,
+                    "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                    "type": "string"
+                  },
+                  "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                  "sectionName": {
+                    "maxLength": 253,
+                    "minLength": 1,
+                    "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                    "type": "string"
+                  }
+                },
+                "required": ["group", "kind", "name"],
+                "type": "object"
+              },
+              "maxItems": 16,
+              "minItems": 1,
+              "type": "array",
+              "x-kubernetes-validations": [
+                {
+                  "message": "targetRefs may only reference Gateway, HTTPRoute, GRPCRoute, or ListenerSet resources",
+                  "rule": "self.all(r, (r.kind == 'Gateway' || r.kind == 'HTTPRoute' || r.kind == 'GRPCRoute' || r.kind.endsWith('ListenerSet')))"
+                }
+              ]
+            },
+            "targetSelectors": {
+              "items": {
+                "properties": {
+                  "group": {
+                    "maxLength": 253,
+                    "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "maxLength": 63,
+                    "minLength": 1,
+                    "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                    "type": "string"
+                  },
+                  "matchLabels": { "additionalProperties": { "type": "string" }, "type": "object" },
+                  "sectionName": {
+                    "maxLength": 253,
+                    "minLength": 1,
+                    "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                    "type": "string"
+                  }
+                },
+                "required": ["group", "kind", "matchLabels"],
+                "type": "object"
+              },
+              "type": "array",
+              "x-kubernetes-validations": [
+                {
+                  "message": "targetSelectors may only reference Gateway, HTTPRoute, GRPCRoute, or ListenerSet resources",
+                  "rule": "self.all(r, (r.kind == 'Gateway' || r.kind == 'HTTPRoute' || r.kind == 'GRPCRoute' || r.kind.endsWith('ListenerSet')))"
+                }
+              ]
+            },
+            "timeouts": {
+              "properties": {
+                "request": {
+                  "maxLength": 32,
+                  "type": "string",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "invalid duration value",
+                      "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                    }
+                  ]
+                },
+                "streamIdle": {
+                  "maxLength": 32,
+                  "type": "string",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": "invalid duration value",
+                      "rule": "matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "tracing": {
+              "properties": {
+                "attributes": {
+                  "items": {
+                    "maxProperties": 2,
+                    "minProperties": 1,
+                    "properties": {
+                      "environment": {
+                        "properties": {
+                          "defaultValue": { "type": "string" },
+                          "name": { "type": "string" }
+                        },
+                        "required": ["name"],
+                        "type": "object"
+                      },
+                      "literal": {
+                        "properties": { "value": { "type": "string" } },
+                        "required": ["value"],
+                        "type": "object"
+                      },
+                      "metadata": {
+                        "properties": {
+                          "defaultValue": { "type": "string" },
+                          "kind": {
+                            "enum": ["Request", "Route", "Cluster", "Host"],
+                            "type": "string"
+                          },
+                          "metadataKey": {
+                            "properties": {
+                              "key": { "type": "string" },
+                              "path": {
+                                "items": {
+                                  "properties": { "key": { "type": "string" } },
+                                  "required": ["key"],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              }
+                            },
+                            "required": ["key", "path"],
+                            "type": "object"
+                          }
+                        },
+                        "required": ["kind", "metadataKey"],
+                        "type": "object"
+                      },
+                      "name": { "type": "string" },
+                      "requestHeader": {
+                        "properties": {
+                          "defaultValue": { "type": "string" },
+                          "name": { "type": "string" }
+                        },
+                        "required": ["name"],
+                        "type": "object"
+                      }
+                    },
+                    "required": ["name"],
+                    "type": "object"
+                  },
+                  "maxItems": 16,
+                  "type": "array"
+                },
+                "clientSampling": {
+                  "format": "int32",
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "disable": { "type": "object" },
+                "overallSampling": {
+                  "format": "int32",
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "randomSampling": {
+                  "format": "int32",
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "disable is mutually exclusive with other tracing fields",
+                  "rule": "!has(self.disable) || (!has(self.clientSampling) && !has(self.randomSampling) && !has(self.overallSampling) && !has(self.attributes))"
+                }
+              ]
+            },
+            "transformation": {
+              "properties": {
+                "request": {
+                  "properties": {
+                    "add": {
+                      "items": {
+                        "properties": {
+                          "name": { "type": "string" },
+                          "value": { "type": "string" }
+                        },
+                        "required": ["name"],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-map-keys": ["name"],
+                      "x-kubernetes-list-type": "map"
+                    },
+                    "body": {
+                      "properties": {
+                        "parseAs": {
+                          "default": "AsString",
+                          "enum": ["AsString", "AsJson", "None"],
+                          "type": "string"
+                        },
+                        "value": { "type": "string" }
+                      },
+                      "type": "object"
+                    },
+                    "dynamicMetadata": {
+                      "items": {
+                        "properties": {
+                          "key": { "maxLength": 256, "minLength": 1, "type": "string" },
+                          "namespace": { "maxLength": 256, "minLength": 1, "type": "string" },
+                          "value": {
+                            "properties": { "stringValue": { "minLength": 1, "type": "string" } },
+                            "type": "object",
+                            "x-kubernetes-validations": [
+                              {
+                                "message": "exactly one of the fields in [stringValue] must be set",
+                                "rule": "[has(self.stringValue)].filter(x,x==true).size() == 1"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["key", "namespace", "value"],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "atomic"
+                    },
+                    "remove": {
+                      "items": { "type": "string" },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "set"
+                    },
+                    "set": {
+                      "items": {
+                        "properties": {
+                          "name": { "type": "string" },
+                          "value": { "type": "string" }
+                        },
+                        "required": ["name"],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-map-keys": ["name"],
+                      "x-kubernetes-list-type": "map"
+                    }
+                  },
+                  "type": "object"
+                },
+                "response": {
+                  "properties": {
+                    "add": {
+                      "items": {
+                        "properties": {
+                          "name": { "type": "string" },
+                          "value": { "type": "string" }
+                        },
+                        "required": ["name"],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-map-keys": ["name"],
+                      "x-kubernetes-list-type": "map"
+                    },
+                    "body": {
+                      "properties": {
+                        "parseAs": {
+                          "default": "AsString",
+                          "enum": ["AsString", "AsJson", "None"],
+                          "type": "string"
+                        },
+                        "value": { "type": "string" }
+                      },
+                      "type": "object"
+                    },
+                    "dynamicMetadata": {
+                      "items": {
+                        "properties": {
+                          "key": { "maxLength": 256, "minLength": 1, "type": "string" },
+                          "namespace": { "maxLength": 256, "minLength": 1, "type": "string" },
+                          "value": {
+                            "properties": { "stringValue": { "minLength": 1, "type": "string" } },
+                            "type": "object",
+                            "x-kubernetes-validations": [
+                              {
+                                "message": "exactly one of the fields in [stringValue] must be set",
+                                "rule": "[has(self.stringValue)].filter(x,x==true).size() == 1"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["key", "namespace", "value"],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "atomic"
+                    },
+                    "remove": {
+                      "items": { "type": "string" },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-type": "set"
+                    },
+                    "set": {
+                      "items": {
+                        "properties": {
+                          "name": { "type": "string" },
+                          "value": { "type": "string" }
+                        },
+                        "required": ["name"],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array",
+                      "x-kubernetes-list-map-keys": ["name"],
+                      "x-kubernetes-list-type": "map"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "urlRewrite": {
+              "properties": {
+                "pathRegex": {
+                  "properties": {
+                    "pattern": { "maxLength": 1024, "minLength": 1, "type": "string" },
+                    "substitution": { "maxLength": 1024, "minLength": 1, "type": "string" }
+                  },
+                  "required": ["pattern", "substitution"],
+                  "type": "object"
+                }
+              },
+              "type": "object",
+              "x-kubernetes-validations": [
+                {
+                  "message": "at least one of the fields in [pathRegex] must be set",
+                  "rule": "[has(self.pathRegex)].filter(x,x==true).size() >= 1"
+                }
+              ]
+            }
+          },
+          "type": "object",
+          "x-kubernetes-validations": [
+            {
+              "message": "at most one of the fields in [extAuth entExtAuth] may be set",
+              "rule": "[has(self.extAuth),has(self.entExtAuth)].filter(x,x==true).size() <= 1"
+            },
+            {
+              "message": "at most one of the fields in [rateLimit entRateLimit] may be set",
+              "rule": "[has(self.rateLimit),has(self.entRateLimit)].filter(x,x==true).size() <= 1"
+            },
+            {
+              "message": "at most one of the fields in [transformation entTransformation] may be set",
+              "rule": "[has(self.transformation),has(self.entTransformation)].filter(x,x==true).size() <= 1"
+            },
+            {
+              "message": "autoHostRewrite can only be used when targeting HTTPRoute resources",
+              "rule": "!has(self.autoHostRewrite) || ((!has(self.targetRefs) || self.targetRefs.all(r, r.kind == 'HTTPRoute')) && (!has(self.targetSelectors) || self.targetSelectors.all(r, r.kind == 'HTTPRoute')))"
+            },
+            {
+              "message": "urlRewrite can only be used when targeting HTTPRoute resources",
+              "rule": "!has(self.urlRewrite) || ((!has(self.targetRefs) || self.targetRefs.all(r, r.kind == 'HTTPRoute')) && (!has(self.targetSelectors) || self.targetSelectors.all(r, r.kind == 'HTTPRoute')))"
+            },
+            {
+              "message": "tracing can only be used when targeting HTTPRoute or GRPCRoute resources",
+              "rule": "!has(self.tracing) || ((!has(self.targetRefs) || self.targetRefs.all(r, r.kind == 'HTTPRoute' || r.kind == 'GRPCRoute')) && (!has(self.targetSelectors) || self.targetSelectors.all(r, r.kind == 'HTTPRoute' || r.kind == 'GRPCRoute')))"
+            },
+            {
+              "message": "statPrefix can only be used when targeting HTTPRoute or GRPCRoute resources",
+              "rule": "!has(self.statPrefix) || ((!has(self.targetRefs) || self.targetRefs.all(r, r.kind == 'HTTPRoute' || r.kind == 'GRPCRoute')) && (!has(self.targetSelectors) || self.targetSelectors.all(r, r.kind == 'HTTPRoute' || r.kind == 'GRPCRoute')))"
+            },
+            {
+              "message": "httpUpgrade can only be used when targeting Gateway, HTTPRoute, or ListenerSet resources",
+              "rule": "!has(self.httpUpgrade) || ((!has(self.targetRefs) || self.targetRefs.all(r, r.kind == 'Gateway' || r.kind == 'HTTPRoute' || r.kind.endsWith('ListenerSet'))) && (!has(self.targetSelectors) || self.targetSelectors.all(r, r.kind == 'Gateway' || r.kind == 'HTTPRoute' || r.kind.endsWith('ListenerSet'))))"
+            },
+            {
+              "message": "httpUpgrade types must be unique ignoring ASCII case",
+              "rule": "!has(self.httpUpgrade) || self.httpUpgrade.all(x, self.httpUpgrade.exists_one(y, y.type.lowerAscii() == x.type.lowerAscii()))"
+            },
+            {
+              "message": "retry.perTryTimeout must be less than timeouts.request",
+              "rule": "has(self.retry) && has(self.timeouts) ? (has(self.retry.perTryTimeout) && has(self.timeouts.request) ? duration(self.retry.perTryTimeout) < duration(self.timeouts.request) : true) : true"
+            },
+            {
+              "message": "buffer cannot be used together with httpUpgrade unless buffering is disabled",
+              "rule": "!has(self.buffer) || has(self.buffer.disable) || !has(self.httpUpgrade) || self.httpUpgrade.size() == 0"
+            }
+          ]
+        },
+        "status": {
+          "properties": {
+            "ancestors": {
+              "items": {
+                "properties": {
+                  "ancestorRef": {
+                    "properties": {
+                      "group": {
+                        "default": "gateway.networking.k8s.io",
+                        "maxLength": 253,
+                        "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "default": "Gateway",
+                        "maxLength": 63,
+                        "minLength": 1,
+                        "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                        "type": "string"
+                      },
+                      "name": { "maxLength": 253, "minLength": 1, "type": "string" },
+                      "namespace": {
+                        "maxLength": 63,
+                        "minLength": 1,
+                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+                        "type": "string"
+                      },
+                      "port": {
+                        "format": "int32",
+                        "maximum": 65535,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "sectionName": {
+                        "maxLength": 253,
+                        "minLength": 1,
+                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["name"],
+                    "type": "object"
+                  },
+                  "conditions": {
+                    "items": {
+                      "properties": {
+                        "lastTransitionTime": { "format": "date-time", "type": "string" },
+                        "message": { "maxLength": 32768, "type": "string" },
+                        "observedGeneration": {
+                          "format": "int64",
+                          "maximum": 9223372036854775000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "reason": {
+                          "maxLength": 1024,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                          "type": "string"
+                        },
+                        "status": { "enum": ["True", "False", "Unknown"], "type": "string" },
+                        "type": {
+                          "maxLength": 316,
+                          "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                          "type": "string"
+                        }
+                      },
+                      "required": ["lastTransitionTime", "message", "reason", "status", "type"],
+                      "type": "object"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "type": "array",
+                    "x-kubernetes-list-map-keys": ["type"],
+                    "x-kubernetes-list-type": "map"
+                  },
+                  "controllerName": {
+                    "maxLength": 253,
+                    "minLength": 1,
+                    "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\\/[A-Za-z0-9\\/\\-._~%!$&'()*+,;=:]+$",
+                    "type": "string"
+                  }
+                },
+                "required": ["ancestorRef", "conditions", "controllerName"],
+                "type": "object"
+              },
+              "maxItems": 16,
+              "type": "array",
+              "x-kubernetes-list-type": "atomic"
+            }
+          },
+          "required": ["ancestors"],
+          "type": "object"
+        }
+      },
+      "required": ["spec"],
+      "type": "object"
+    }
+  }
+}

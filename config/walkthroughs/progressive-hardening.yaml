@@ -1,0 +1,212 @@
+apiVersion: kgateway.demo/v1
+kind: Walkthrough
+metadata:
+  name: progressive-hardening
+  description: Harden one route from plain HTTP through TLS to AuthN via Keycloak
+spec:
+  environment: local
+  credentials:
+    demo-viewer:
+      clientId: skygate
+      issuerUrl: 'https://{{env.domains.core.keycloak}}/realms/kgateway-demo'
+    demo-admin:
+      clientId: skygate
+      issuerUrl: 'https://{{env.domains.core.keycloak}}/realms/kgateway-demo'
+  preProvision:
+    - name: skygate
+      config:
+        instanceName: skygate-walkthrough
+        version: v1
+        color: blue
+        image: '{{env.images.skygate.skygate}}'
+        hostname: '{{env.domains.app.walkthrough}}'
+    - name: auth-jwt-realm
+      config:
+        realm: kgateway-demo
+        clientId: skygate
+        keycloakBaseUrl: 'https://{{env.domains.core.keycloak}}'
+    - name: argo-rollouts
+      config:
+        namespace: argo-rollouts
+  screens:
+    - name: plain-http
+      title: Plain HTTP Routing
+      narration: |
+        A single HTTPRoute, no TLS, no auth. Anyone can reach it.
+      setup:
+        - name: routing-basic
+          config:
+            hostname: '{{env.domains.app.walkthrough}}'
+            backendName: skygate-walkthrough
+            listenerName: http
+      steps:
+        - kind: http
+          label: 'GET /v1/flights'
+          description: Plain HTTP, no encryption, no auth - anyone who can reach the Gateway gets a response.
+          method: GET
+          url: 'http://{{env.domains.app.walkthrough}}/v1/flights'
+          expectStatus: 200
+
+    - name: tls
+      title: TLS
+      narration: |
+        Same route, now served over HTTPS with a real cert-manager-issued certificate.
+      setup:
+        - name: routing-basic
+          config:
+            hostname: '{{env.domains.app.walkthrough}}'
+            backendName: skygate-walkthrough
+            listenerName: https
+      steps:
+        - kind: http
+          label: 'GET /v1/flights (TLS)'
+          description: The same route, now reachable over HTTPS with a real cert-manager-issued certificate.
+          method: GET
+          url: 'https://{{env.domains.app.walkthrough}}/v1/flights'
+          expectStatus: 200
+
+    - name: tls-only
+      title: Enforce TLS at the Gateway
+      narration: |
+        Dropping the plain HTTP listener from the Gateway entirely. The route hasn't changed - there's simply nowhere left to connect to on port 80 anymore.
+      setup:
+        - name: gateway-https-only
+          config:
+            hostname: '{{env.domains.app.walkthrough}}'
+      steps:
+        - kind: http
+          label: 'GET /v1/flights (plain HTTP)'
+          description: The plain HTTP listener is gone from the Gateway - there's nowhere left to connect to on port 80 anymore.
+          method: GET
+          url: 'http://{{env.domains.app.walkthrough}}/v1/flights'
+          expectConnectionFailure: true
+
+    - name: transformation
+      title: Response Transformation
+      narration: |
+        Before layering on auth, a quick look at traffic mediation: kgateway can rewrite responses in flight - adding headers, reshaping bodies - with zero changes to skygate itself.
+      setup:
+        - name: response-transformation
+          config:
+            targetRouteName: routing-basic
+      steps:
+        - kind: http
+          label: 'GET /v1/meta (transformed)'
+          description: kgateway adds the X-Transformed-By header to this response in flight - skygate itself never sent it.
+          method: GET
+          url: 'https://{{env.domains.app.walkthrough}}/v1/meta'
+          expectStatus: 200
+          expectResponseHeader:
+            name: X-Transformed-By
+            value: kgateway
+
+    - name: authn
+      title: AuthN via Keycloak
+      narration: |
+        Applying JWT auth. Requests without a valid token now fail; a real browser login against Keycloak gets one that succeeds.
+      teardown:
+        - name: response-transformation
+      setup:
+        - name: auth-jwt-policy
+          config:
+            realm: kgateway-demo
+            keycloakBaseUrl: 'https://{{env.domains.core.keycloak}}'
+            targetRouteName: routing-basic
+      steps:
+        - kind: http
+          label: 'No token'
+          description: No Authorization header at all - the JWT policy rejects this request before it reaches skygate.
+          method: GET
+          url: 'https://{{env.domains.app.walkthrough}}/v1/flights'
+          expectStatus: 401
+        - kind: http
+          label: 'Valid token (browser login)'
+          description: A real browser login against Keycloak mints a token this policy accepts.
+          method: GET
+          url: 'https://{{env.domains.app.walkthrough}}/v1/flights'
+          credential: demo-viewer
+          expectStatus: 200
+
+    - name: authz
+      title: AuthZ via RBAC
+      narration: |
+        A valid token is no longer enough. Only requests carrying the demo-admin realm role may pass - demo-viewer is authenticated but not authorized.
+      setup:
+        - name: auth-jwt-policy
+          config:
+            realm: kgateway-demo
+            keycloakBaseUrl: 'https://{{env.domains.core.keycloak}}'
+            targetRouteName: routing-basic
+            requiredRole: demo-admin
+      steps:
+        - kind: http
+          label: 'Authenticated, not authorized (demo-viewer)'
+          description: demo-viewer's token is valid, but it carries none of the realm roles this policy requires.
+          method: GET
+          url: 'https://{{env.domains.app.walkthrough}}/v1/flights'
+          credential: demo-viewer
+          expectStatus: 403
+        - kind: http
+          label: 'Authorized (demo-admin, fresh login)'
+          description: A fresh login as demo-admin carries the required role - the same route now lets it through.
+          method: GET
+          url: 'https://{{env.domains.app.walkthrough}}/v1/flights'
+          credential: demo-admin
+          expectStatus: 200
+
+    - name: progressive-delivery
+      title: Progressive Delivery via GitOps + Argo Rollouts
+      narration: |
+        Shipping v2 now goes through GitOps: a git push, an ArgoCD sync, then a canary rollout promoted step by step. The hardening story ends here, so the auth policy comes off first - this screen is about the rollout mechanics, not auth.
+      teardown:
+        - name: auth-jwt-policy
+          config:
+            targetRouteName: routing-basic
+      setup:
+        - name: progressive-delivery
+          config:
+            instanceName: skygate-canary
+            image: '{{env.images.skygate.skygate}}'
+            routeName: routing-basic
+            hostname: '{{env.domains.app.walkthrough}}'
+            gitopsName: progressive-delivery-walkthrough
+            repoURL: '{{env.gitops.repoURL}}'
+            targetRevision: '{{env.gitops.targetRevision}}'
+      steps:
+        - kind: git-push
+          label: 'Ship v2'
+          repoUrl: '{{env.gitops.repoURL}}'
+          branch: '{{env.gitops.targetRevision}}'
+          filePath: 'usecases/progressive-delivery-walkthrough/rollout-skygate-canary.yaml'
+          fieldPath: 'spec.template.spec.containers.0.env.3.value'
+          value: 'green'
+          commitMessage: 'progressive-delivery: ship v2 (green)'
+        - kind: wait-for-sync
+          label: 'ArgoCD sync'
+          application: progressive-delivery-walkthrough
+        - kind: traffic-split
+          label: 'Traffic at 20%'
+          description: The canary is paused at its first step - roughly a fifth of these 20 requests land on v2 (green), the rest still on v1 (blue).
+          url: 'https://{{env.domains.app.walkthrough}}/v1/meta'
+          requestCount: 20
+          tallyBy: color
+        - kind: promote
+          label: 'Promote to 50%'
+          rollout: skygate-canary
+          namespace: kgateway-system
+        - kind: traffic-split
+          label: 'Traffic at 50%'
+          description: Promoting the canary shifts more traffic to v2 - roughly half of these 20 requests now land on green.
+          url: 'https://{{env.domains.app.walkthrough}}/v1/meta'
+          requestCount: 20
+          tallyBy: color
+        - kind: promote
+          label: 'Promote to 100%'
+          rollout: skygate-canary
+          namespace: kgateway-system
+        - kind: traffic-split
+          label: 'Traffic at 100%'
+          description: The rollout is fully promoted - every one of these 20 requests now lands on v2 (green).
+          url: 'https://{{env.domains.app.walkthrough}}/v1/meta'
+          requestCount: 20
+          tallyBy: color

@@ -1,0 +1,291 @@
+import { EventEmitter } from 'node:events';
+import { FeatureManager } from './feature.js';
+import {
+  runStep,
+  buildHttpRequest,
+  executeHttpRequest,
+  buildTrafficSplitRequest,
+  executeTrafficSplitRequest,
+} from './walkthrough-steps.js';
+import { CredentialManager } from './oidc-credential.js';
+
+/** Step kinds previewed (request built, not fired) before a further press runs them. */
+const PREVIEWABLE_KINDS = new Set(['http', 'traffic-split']);
+
+/** Whether a previewed step's result is still awaiting the press that actually fires it. */
+function isPreviewOnly(result) {
+  return result.status === undefined && result.tally === undefined;
+}
+
+// FeatureManager.deploy's own spinner renders directly to the terminal via ora - fine before
+// the TUI mounts (preProvision), but every screen past the first applies its setup from
+// inside an already-mounted ink app, where a second renderer fighting for the same terminal
+// would corrupt the display. Passing this silences it: FeatureManager only ever calls
+// setText()/checks isSpinning on a given spinner, never its own start()/succeed()/fail().
+const SILENT_SPINNER = { setText() {}, isSpinning: false };
+
+/**
+ * Drives navigation and setup application for a resolved walkthrough. UI-agnostic -
+ * the ink TUI is a thin rendering layer that subscribes to 'change'/'running' events
+ * and calls handleRight/handleLeft/jumpToScreen in response to key presses.
+ */
+export class WalkthroughEngine extends EventEmitter {
+  /** @param {{screens: object[], credentials: object, preProvision: object[]}} walkthrough */
+  constructor(walkthrough) {
+    super();
+    this.walkthrough = walkthrough;
+    this.screenIndex = 0;
+    this.stepIndex = 0;
+    this.appliedScreens = new Set();
+    this.appliedYaml = new Map();
+    this.stepResults = new Map();
+    this.responseRevealed = new Set();
+    this.variables = new Map();
+    this.credentials = new CredentialManager(walkthrough.credentials || {});
+  }
+
+  get currentScreen() {
+    return this.walkthrough.screens[this.screenIndex];
+  }
+
+  get currentStep() {
+    return this.currentScreen.steps[this.stepIndex];
+  }
+
+  resultKey(screenIndex = this.screenIndex, stepIndex = this.stepIndex) {
+    return `${screenIndex}:${stepIndex}`;
+  }
+
+  /** @returns {?object} the stored result for a step, or null if it hasn't run yet */
+  getStepResult(screenIndex, stepIndex) {
+    return this.stepResults.get(this.resultKey(screenIndex, stepIndex)) ?? null;
+  }
+
+  /** @returns {?string} the YAML applied for a screen's setup, or null if it hasn't been applied yet */
+  getAppliedYaml(screenIndex = this.screenIndex) {
+    return this.appliedYaml.get(screenIndex) ?? null;
+  }
+
+  /** @returns {boolean} whether an http step's response has been revealed yet (shown as soon as it's fired, one press after its request preview) */
+  isResponseRevealed(screenIndex = this.screenIndex, stepIndex = this.stepIndex) {
+    return this.responseRevealed.has(this.resultKey(screenIndex, stepIndex));
+  }
+
+  /**
+   * Applies every screen's setup from index 0 through `index` that hasn't been applied yet.
+   * A screen's `teardown` (a prior screen's feature that shouldn't carry forward - e.g. a
+   * one-off policy demo, unlike the cumulative hardening layers) runs first, before that
+   * screen's own setup.
+   */
+  async ensureAppliedThrough(index) {
+    for (let i = 0; i <= index; i++) {
+      if (this.appliedScreens.has(i)) continue;
+      const screen = this.walkthrough.screens[i];
+
+      for (const featureRef of screen.teardown || []) {
+        // force: true - this is a mid-walkthrough teardown of a feature a later screen
+        // shouldn't carry forward, not the interactive `walkthrough clean` CLI command, so
+        // it must always fully remove what it tears down (e.g. a stale TLS cert that would
+        // otherwise linger and conflict with the next screen's own Gateway setup).
+        await FeatureManager.cleanup(featureRef.name, {
+          ...(featureRef.config || {}),
+          force: true,
+          spinner: SILENT_SPINNER,
+        });
+      }
+
+      const docs = [];
+      for (const featureRef of screen.setup || []) {
+        const config = featureRef.config || {};
+        // Dry-run first to capture the YAML for display - side-effect-free, so doing this
+        // ahead of the real apply below never risks applying twice.
+        const rendered = await FeatureManager.deploy(featureRef.name, config, { dryRun: true });
+        docs.push(...(rendered || []));
+        await FeatureManager.deploy(featureRef.name, config, { spinner: SILENT_SPINNER });
+      }
+      if (docs.length > 0) this.appliedYaml.set(i, docs.map(doc => doc.trim()).join('\n\n---\n\n'));
+      this.appliedScreens.add(i);
+    }
+  }
+
+  /**
+   * Clears a screen's cached step results and applied-setup/teardown state if it's already
+   * been visited before - so re-entering it (whether by stepping forward past it again or
+   * jumping directly back to it) re-runs its teardown/setup and re-fires every step fresh,
+   * instead of silently replaying stale results from the first pass through. A no-op for a
+   * screen that's never been applied yet.
+   */
+  resetIfRevisited(screenIndex) {
+    if (!this.appliedScreens.has(screenIndex)) return;
+    this.appliedScreens.delete(screenIndex);
+    this.appliedYaml.delete(screenIndex);
+    const screen = this.walkthrough.screens[screenIndex];
+    for (let stepIndex = 0; stepIndex < screen.steps.length; stepIndex++) {
+      const key = this.resultKey(screenIndex, stepIndex);
+      this.stepResults.delete(key);
+      this.responseRevealed.delete(key);
+    }
+  }
+
+  /** Jumps directly to a screen, applying cumulative setup through it first. */
+  async jumpToScreen(index) {
+    if (index < 0 || index >= this.walkthrough.screens.length) return;
+    this.resetIfRevisited(index);
+    await this.ensureAppliedThrough(index);
+    this.screenIndex = index;
+    this.stepIndex = 0;
+    this.emit('change');
+  }
+
+  /**
+   * Builds and stores the current step's request (resolving any credential) without firing it
+   * - so the TUI can show the request before the step actually runs. Covers both 'http' and
+   * 'traffic-split' (which fires the same built request `step.requestCount` times).
+   */
+  async previewCurrentStep() {
+    this.emit('running');
+    const context = { credentials: this.credentials, variables: this.variables };
+    if (this.currentStep.kind === 'traffic-split') {
+      const request = await buildTrafficSplitRequest(this.currentStep, context);
+      this.stepResults.set(this.resultKey(), {
+        kind: 'traffic-split',
+        request,
+        requestCount: this.currentStep.requestCount,
+      });
+    } else {
+      const request = await buildHttpRequest(this.currentStep, context);
+      this.stepResults.set(this.resultKey(), { kind: 'http', request });
+    }
+    this.emit('change');
+  }
+
+  /**
+   * Fires the current step and stores its result, revealing the response immediately. An
+   * 'http' or 'traffic-split' step reuses its already-built preview's request rather than
+   * re-resolving the credential a second time.
+   */
+  async runCurrentStep() {
+    const key = this.resultKey();
+    this.emit('running');
+    let result;
+    if (this.currentStep.kind === 'http') {
+      result = await executeHttpRequest(this.currentStep, this.stepResults.get(key).request);
+    } else if (this.currentStep.kind === 'traffic-split') {
+      result = await executeTrafficSplitRequest(
+        this.currentStep,
+        this.stepResults.get(key).request,
+      );
+    } else {
+      result = await runStep(this.currentStep, {
+        credentials: this.credentials,
+        variables: this.variables,
+      });
+    }
+    this.stepResults.set(key, result);
+    this.responseRevealed.add(key);
+    this.emit('change');
+    return result;
+  }
+
+  /**
+   * Stores a prompt step's submitted value as a named variable (later steps substitute it via
+   * {{vars.NAME}} in headers), reveals the result, and lets a subsequent right-arrow advance -
+   * the same "fire reveals a result, next press advances" shape every other non-http step kind
+   * already has, just triggered by Enter instead of the right arrow.
+   */
+  submitPromptValue(value) {
+    const { variableName } = this.currentStep;
+    this.variables.set(variableName, value);
+    const key = this.resultKey();
+    this.stepResults.set(key, { kind: 'prompt', variableName, value });
+    this.responseRevealed.add(key);
+    this.emit('change');
+  }
+
+  /**
+   * Moves to the next step, or crosses into the next screen at a screen's end. Crossing a
+   * screen boundary only moves the indices - it deliberately does NOT apply the new screen's
+   * setup yet, so its narration shows first; the next right-arrow press (handled by
+   * handleRight's unfired-step branch) is what applies setup and shows "Applied Configuration".
+   */
+  async advance() {
+    const steps = this.currentScreen.steps;
+    if (this.stepIndex < steps.length - 1) {
+      this.stepIndex += 1;
+      this.emit('change');
+      return;
+    }
+    if (this.screenIndex < this.walkthrough.screens.length - 1) {
+      const nextIndex = this.screenIndex + 1;
+      this.resetIfRevisited(nextIndex);
+      this.screenIndex = nextIndex;
+      this.stepIndex = 0;
+      this.emit('change');
+    }
+  }
+
+  /** Moves to the previous step, crossing back into the previous screen's last step at a screen's start. */
+  retreat() {
+    if (this.stepIndex > 0) {
+      this.stepIndex -= 1;
+      this.emit('change');
+      return;
+    }
+    if (this.screenIndex > 0) {
+      const previous = this.walkthrough.screens[this.screenIndex - 1];
+      this.screenIndex -= 1;
+      this.stepIndex = previous.steps.length - 1;
+      this.emit('change');
+    }
+  }
+
+  /**
+   * Right-arrow: for a previewable step ('http' or 'traffic-split'), applying a screen's setup
+   * also previews the request (built but not sent) in the same press; firing it (which reveals
+   * the response/tally) and advancing are two further presses. A 'prompt' step has nothing to
+   * fire here - submitPromptValue (via Enter) drives it. Other step kinds fire directly on
+   * their first press.
+   */
+  async handleRight() {
+    if (!this.appliedScreens.has(this.screenIndex)) {
+      this.emit('running');
+      await this.ensureAppliedThrough(this.screenIndex);
+      // A previewable step's request is built in the same press as applying the screen's
+      // setup, so the audience sees the Request panel right away instead of a press that
+      // visibly does nothing followed by one that reveals it.
+      if (PREVIEWABLE_KINDS.has(this.currentStep?.kind)) {
+        await this.previewCurrentStep();
+        return;
+      }
+      this.emit('change');
+      return;
+    }
+
+    const current = this.stepResults.get(this.resultKey());
+    const isPreviewable = PREVIEWABLE_KINDS.has(this.currentStep.kind);
+    const isPrompt = this.currentStep.kind === 'prompt';
+
+    if (!current) {
+      if (isPreviewable) {
+        await this.previewCurrentStep();
+      } else if (isPrompt) {
+        return; // nothing to fire - submitPromptValue() (via Enter) is what produces a result
+      } else {
+        await this.runCurrentStep();
+      }
+      return;
+    }
+
+    if (isPreviewable && isPreviewOnly(current)) {
+      await this.runCurrentStep();
+      return;
+    }
+
+    await this.advance();
+  }
+
+  /** Left-arrow: always moves backward. */
+  async handleLeft() {
+    this.retreat();
+  }
+}

@@ -1,0 +1,50 @@
+apiVersion: kgateway.demo/v1
+kind: Environment
+metadata:
+  name: local
+  description: Local BYO Kubernetes cluster
+spec:
+  tls:
+    issuer: letsencrypt-dns
+  dns:
+    provider: cloudflare
+    childZone: kgw.lab
+    parentZone:
+      domain: day0ops.com
+    txtOwnerId: kgw-demo-local
+  acme:
+    email: demo@solo.io
+  gitops:
+    repoURL: https://github.com/day0ops/kgateway-field-kit
+    targetRevision: main
+    basePath: usecases
+  images:
+    skygate:
+      skygate: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate:v0.3.0
+      portal: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate-portal:v0.1.0
+  addons:
+    cert-manager:
+      version: '1.21.3'
+    external-dns:
+      version: '1.23.0'
+    telemetry:
+      kube-prom-stack:
+        version: '93.1.1'
+      loki:
+        version: '7.5.0'
+      tempo:
+        version: '1.61.3'
+    argocd:
+      version: '10.17.1'
+    dev-portal:
+      version: '2.4.0'
+  domains:
+    core:
+      kgateway: kgw.kgw.lab.day0ops.com
+      argocd: argocd.kgw.lab.day0ops.com
+      grafana: grafana.kgw.lab.day0ops.com
+      keycloak: keycloak.kgw.lab.day0ops.com
+    app:
+      skygate: skygate.kgw.lab.day0ops.com
+      skygatePortal: skygate-api-portal.kgw.lab.day0ops.com
+      walkthrough: demo.kgw.lab.day0ops.com

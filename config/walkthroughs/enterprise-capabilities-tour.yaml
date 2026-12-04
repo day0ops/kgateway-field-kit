@@ -1,0 +1,658 @@
+apiVersion: kgateway.demo/v1
+kind: Walkthrough
+metadata:
+  name: enterprise-capabilities-tour
+  description: Enterprise Kgateway capabilities tour - replicates the labs of solo-io/fe-enterprise-kgateway-workshop in sequence, one screen per lab after the install
+spec:
+  # Minted from auth-jwt-local's signing-key Secret; issuer and keyId must match that feature's.
+  credentials:
+    tour-jwt:
+      {
+        type: local-jwt,
+        secretName: auth-jwt-local-signing-key,
+        issuer: kgw-poc.test,
+        keyId: auth-jwt-local,
+      }
+
+  preProvision:
+    - name: workshop-backend
+      config:
+        instanceName: workshop-backend
+        hostname: tour.kgw-poc.test
+
+  screens:
+    - name: baseline-route
+      title: 'Deploy and Route to Backend'
+      narration: |
+        A single HTTPRoute to the tour's backend, no TLS, no auth - the starting point every later lab builds on.
+      setup:
+        - name: routing-basic
+          config:
+            {
+              hostname: tour.kgw-poc.test,
+              backendName: workshop-backend,
+              listenerName: https,
+              gatewayContext: false,
+            }
+      steps:
+        - {
+            kind: http,
+            label: 'GET /get',
+            description: 'The starting point every later lab builds on - a single route, no TLS, no auth.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/get',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+
+    - name: tls-termination
+      title: 'TLS Termination'
+      narration: |
+        Its own dedicated Gateway and cert-manager-issued certificate - real TLS, not a shared listener.
+      setup:
+        - name: routing-tls-sni
+          config:
+            {
+              instanceName: tls-termination,
+              hostname: '003-tls.tour.kgw-poc.test',
+              backendName: workshop-backend,
+            }
+      steps:
+        - {
+            kind: http,
+            label: 'GET /get (TLS)',
+            description: 'A dedicated Gateway and cert-manager-issued certificate - real TLS, not a shared listener.',
+            method: GET,
+            url: 'https://003-tls.tour.kgw-poc.test/get',
+            resolveGateway: { name: tls-termination-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+
+    - name: sni-matching
+      title: 'SNI Matching'
+      narration: |
+        Three hostnames, three certificates, one port - the right cert is chosen by the TLS handshake's SNI extension alone.
+      teardown:
+        # hostname (not just instanceName) must match tls-termination's own setup config above -
+        # routing-tls-sni's cleanup() only knows which HTTPRoute(s) to delete via config.hostname/
+        # hostnames, it isn't derived from instanceName alone.
+        - {
+            name: routing-tls-sni,
+            config: { instanceName: tls-termination, hostname: '003-tls.tour.kgw-poc.test' },
+          }
+      setup:
+        - name: routing-tls-sni
+          config:
+            {
+              instanceName: sni-matching,
+              hostnames:
+                ['004-a.tour.kgw-poc.test', '004-b.tour.kgw-poc.test', '004-c.tour.kgw-poc.test'],
+              backendName: workshop-backend,
+            }
+      steps:
+        - {
+            kind: http,
+            label: 'GET via host a',
+            description: "Host a's certificate is served here, chosen by the TLS handshake's SNI extension alone.",
+            method: GET,
+            url: 'https://004-a.tour.kgw-poc.test/get',
+            resolveGateway: { name: sni-matching-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+        - {
+            kind: http,
+            label: 'GET via host b',
+            description: 'A different hostname on the same port gets its own certificate, picked the same way.',
+            method: GET,
+            url: 'https://004-b.tour.kgw-poc.test/get',
+            resolveGateway: { name: sni-matching-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+
+    - name: jwt-validation
+      title: 'JWT Validation'
+      narration: |
+        Requests must carry a valid JWT, signed by a key this cluster generated for itself and never shares outside it.
+      setup:
+        - name: auth-jwt-local
+          config: { targetRouteName: routing-basic }
+      steps:
+        - {
+            kind: http,
+            label: 'No token',
+            description: 'No Authorization header at all - the JWT policy rejects this request before it reaches the backend.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/get',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 401,
+          }
+        - {
+            kind: http,
+            label: 'Valid token signed by the cluster key',
+            description: "A token signed by this cluster's own key passes - nothing outside the cluster ever saw that key.",
+            method: GET,
+            url: 'https://tour.kgw-poc.test/get',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            credential: tour-jwt,
+            expectStatus: 200,
+          }
+
+    - name: observability
+      title: 'Observability'
+      narration: |
+        Every request through this tour's Gateway is already producing JSON access logs and Prometheus-scrapeable Envoy/control-plane metrics - no new policy needed, just where to look.
+      teardown:
+        # Must come off before every later screen: none of them send an Authorization header,
+        # so a still-active JWT policy would 401 every step from here on.
+        - { name: auth-jwt-local }
+      steps:
+        - {
+            kind: http,
+            label: 'Send a request to log',
+            description: 'This single request is what the next two steps go looking for, in the access log and in the metrics.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/anything/observability-probe',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+        - {
+            kind: logs,
+            label: "The Gateway's JSON access log for that request",
+            deployment: workshop-backend-gateway,
+            since: 2m,
+            match: observability-probe,
+            expectMinMatches: 1,
+          }
+        - {
+            kind: http,
+            label: 'Envoy stats',
+            description: "Envoy's own Prometheus-format metrics, scraped straight off its admin port - no separate collector needed.",
+            method: GET,
+            url: 'http://127.0.0.1:19000/stats/prometheus',
+            portForward: { deployment: workshop-backend-gateway, port: 19000 },
+            expectStatus: 200,
+          }
+        - {
+            kind: http,
+            label: 'Control-plane metrics',
+            description: 'The control plane exposes its own Prometheus metrics too, on a different port.',
+            method: GET,
+            url: 'http://127.0.0.1:9092/metrics',
+            portForward: { deployment: enterprise-kgateway, port: 9092 },
+            expectStatus: 200,
+          }
+
+    - name: mtls-termination
+      title: 'mTLS Termination'
+      narration: |
+        The Gateway now requires a client certificate signed by this tour's own CA - anyone without one is rejected at the handshake.
+      teardown:
+        # hostnames (not just instanceName) must match sni-matching's own setup config above - see
+        # the sni-matching screen's own teardown comment for why.
+        - {
+            name: routing-tls-sni,
+            config:
+              {
+                instanceName: sni-matching,
+                hostnames:
+                  ['004-a.tour.kgw-poc.test', '004-b.tour.kgw-poc.test', '004-c.tour.kgw-poc.test'],
+              },
+          }
+      setup:
+        - name: routing-mtls-single-tenant
+          config:
+            {
+              instanceName: mtls-termination,
+              hostname: '007-mtls.tour.kgw-poc.test',
+              backendName: workshop-backend,
+            }
+      steps:
+        - {
+            kind: http,
+            label: 'No client cert',
+            description: 'No client certificate presented - the TLS handshake itself is rejected before any HTTP request is sent.',
+            method: GET,
+            url: 'https://007-mtls.tour.kgw-poc.test/get',
+            resolveGateway: { name: mtls-termination-gateway },
+            insecure: true,
+            expectConnectionFailure: true,
+            connectionFailureReason: 'the TLS handshake is rejected - no client certificate presented, and this Gateway requires one',
+          }
+        - {
+            kind: http,
+            label: 'Valid client cert',
+            description: "A client certificate signed by this tour's own CA is presented - the handshake succeeds and the request goes through.",
+            method: GET,
+            url: 'https://007-mtls.tour.kgw-poc.test/get',
+            resolveGateway: { name: mtls-termination-gateway },
+            insecure: true,
+            clientCertSecret: { name: mtls-termination-client },
+            expectStatus: 200,
+          }
+
+    - name: multi-tenant-mtls
+      title: 'Multi-Tenant mTLS'
+      narration: |
+        Three tenants, three listeners on one port, each validating client certs against its own CA - a tenant A cert never works against tenant B's listener.
+      teardown:
+        - { name: routing-mtls-single-tenant, config: { instanceName: mtls-termination } }
+      setup:
+        - name: routing-mtls-multi-tenant
+          config:
+            instanceName: multi-tenant-mtls
+            tenants:
+              - { name: tenant-a, hostname: '008-tenant-a.tour.kgw-poc.test' }
+              - { name: tenant-b, hostname: '008-tenant-b.tour.kgw-poc.test' }
+              - { name: tenant-c, hostname: '008-tenant-c.tour.kgw-poc.test' }
+            backendName: workshop-backend
+      steps:
+        - {
+            kind: http,
+            label: 'Tenant A cert against tenant A listener',
+            description: "Tenant A's certificate is presented to tenant A's own listener - it validates against tenant A's CA and succeeds.",
+            method: GET,
+            url: 'https://008-tenant-a.tour.kgw-poc.test/get',
+            resolveGateway: { name: multi-tenant-mtls-gateway },
+            insecure: true,
+            clientCertSecret: { name: multi-tenant-mtls-tenant-a-client },
+            expectStatus: 200,
+          }
+        - {
+            kind: http,
+            label: 'Tenant A cert against tenant B listener (rejected)',
+            description: "The same certificate, now presented to tenant B's listener - tenant B's CA does not trust it, so the handshake fails.",
+            method: GET,
+            url: 'https://008-tenant-b.tour.kgw-poc.test/get',
+            resolveGateway: { name: multi-tenant-mtls-gateway },
+            insecure: true,
+            clientCertSecret: { name: multi-tenant-mtls-tenant-a-client },
+            expectConnectionFailure: true,
+            connectionFailureReason: "the TLS handshake is rejected - this client certificate is signed by tenant A's CA, which tenant B's listener does not trust",
+          }
+
+    - name: buffering
+      title: 'Buffering'
+      narration: |
+        A request-size cap at the policy level - oversized bodies are rejected before they ever reach the backend.
+      setup:
+        - name: static-manifests
+          config:
+            instanceName: buffering
+            resources:
+              - {
+                  apiVersion: enterprisekgateway.solo.io/v1alpha1,
+                  kind: EnterpriseKgatewayTrafficPolicy,
+                  metadata: { name: buffering },
+                  spec:
+                    {
+                      targetRefs:
+                        [
+                          {
+                            group: gateway.networking.k8s.io,
+                            kind: HTTPRoute,
+                            name: routing-basic,
+                          },
+                        ],
+                      buffer: { maxRequestSize: 1Ki },
+                    },
+                }
+      steps:
+        - {
+            kind: http,
+            label: 'Oversized POST (rejected)',
+            description: "This body is larger than the policy's maxRequestSize - it's rejected before it ever reaches the backend.",
+            method: POST,
+            url: 'https://tour.kgw-poc.test/post',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            bodyBytes: 2048,
+            expectStatus: 413,
+          }
+
+    - name: timeouts-retries
+      title: 'Timeouts and Retries'
+      narration: |
+        A short per-request timeout plus a bounded retry budget against a deliberately slow/flaky backend response.
+      teardown:
+        # static-manifests' cleanup() deletes exactly what config.resources names (it has no
+        # instanceName-based resource naming of its own) - this must list buffering's own
+        # resources, not just its instanceName, or nothing actually gets deleted. instanceName is
+        # kept here purely so this teardown is traceable back to buffering's own setup above.
+        - name: static-manifests
+          config:
+            instanceName: buffering
+            resources:
+              - { kind: EnterpriseKgatewayTrafficPolicy, metadata: { name: buffering } }
+      setup:
+        - name: static-manifests
+          config:
+            instanceName: timeouts-retries
+            resources:
+              - {
+                  apiVersion: enterprisekgateway.solo.io/v1alpha1,
+                  kind: EnterpriseKgatewayTrafficPolicy,
+                  metadata: { name: timeouts-retries },
+                  spec:
+                    {
+                      targetRefs:
+                        [
+                          {
+                            group: gateway.networking.k8s.io,
+                            kind: HTTPRoute,
+                            name: routing-basic,
+                          },
+                        ],
+                      timeouts: { request: 5s, streamIdle: 10s },
+                      retry:
+                        {
+                          attempts: 3,
+                          perTryTimeout: 2s,
+                          backoffBaseInterval: 100ms,
+                          retryOn: [5xx, gateway-error, reset, connect-failure],
+                          statusCodes: [503, 504],
+                        },
+                    },
+                }
+      steps:
+        - {
+            kind: http,
+            label: 'Delayed 1s (within the 2s per-try timeout)',
+            description: "The backend's 1s delay comfortably fits inside the 2s per-try timeout.",
+            method: GET,
+            url: 'https://tour.kgw-poc.test/delay/1',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+        - {
+            kind: http,
+            label: 'Delayed 3s (every try times out - 504 instead of a slow 200)',
+            description: 'Every one of the 3 retry attempts times out against this 3s delay, so the client gets a 504 instead of a slow 200.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/delay/3',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 504,
+          }
+        - {
+            kind: http,
+            label: 'Forced 503 (retried, then returned)',
+            description: 'The backend returns 503 on purpose - the retry policy tries again automatically before handing back the final result.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/status/503',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 503,
+          }
+        # Without retries the backend logs that request exactly once.
+        - {
+            kind: logs,
+            label: 'The backend saw the 503 request more than once',
+            deployment: workshop-backend,
+            since: 1m,
+            match: /status/503,
+            expectMinMatches: 2,
+          }
+
+    - name: global-policy-attachment
+      title: 'Global Policy Attachment'
+      narration: |
+        One policy, attached by label match instead of by name - it reaches every route carrying that label, present or future.
+      teardown:
+        - name: static-manifests
+          config:
+            instanceName: timeouts-retries
+            resources:
+              - { kind: EnterpriseKgatewayTrafficPolicy, metadata: { name: timeouts-retries } }
+      setup:
+        - name: static-manifests
+          config:
+            instanceName: global-policy-attachment
+            labelPatches:
+              - { resource: HTTPRoute, name: routing-basic, labels: { app: workshop-backend } }
+            resources:
+              - {
+                  apiVersion: enterprisekgateway.solo.io/v1alpha1,
+                  kind: EnterpriseKgatewayTrafficPolicy,
+                  metadata: { name: global-policy-attachment },
+                  spec:
+                    {
+                      targetSelectors:
+                        [
+                          {
+                            group: gateway.networking.k8s.io,
+                            kind: HTTPRoute,
+                            matchLabels: { app: workshop-backend },
+                          },
+                        ],
+                      timeouts: { request: 3s },
+                    },
+                }
+      steps:
+        - {
+            kind: http,
+            label: 'Delayed 1s (within the 3s timeout)',
+            description: 'This route now carries the label the global policy selects, and 1s still fits comfortably inside its 3s timeout.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/delay/1',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+        # No policy names routing-basic, so only the label-selected one can produce this 504.
+        - {
+            kind: http,
+            label: 'Delayed 4s (cut off by the label-attached 3s timeout)',
+            description: 'No policy names this route directly - only the label-selected one can be cutting this 4s delay off at 3s.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/delay/4',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 504,
+          }
+
+    - name: backend-config-policy
+      title: 'BackendConfigPolicy'
+      narration: |
+        Connection-level tuning aimed at the backend Service itself, not any one route. A response carrying more headers than the policy's maxHeadersCount is rejected at the Gateway.
+      teardown:
+        - name: static-manifests
+          config:
+            instanceName: global-policy-attachment
+            resources:
+              - {
+                  kind: EnterpriseKgatewayTrafficPolicy,
+                  metadata: { name: global-policy-attachment },
+                }
+            # Removes the label this screen's own labelPatches added, so it doesn't linger on
+            # routing-basic once the policy it enabled is gone.
+            labelPatches:
+              - { resource: HTTPRoute, name: routing-basic, labels: { app: workshop-backend } }
+      setup:
+        - name: static-manifests
+          config:
+            instanceName: backend-config-policy
+            resources:
+              # maxHeadersCount is lowered from Envoy's default of 100, so the second step can
+              # show it in effect; the other three fields have no client-visible effect to check.
+              - {
+                  apiVersion: gateway.kgateway.dev/v1alpha1,
+                  kind: BackendConfigPolicy,
+                  metadata: { name: backend-config-policy },
+                  spec:
+                    {
+                      targetRefs: [{ group: '', kind: Service, name: workshop-backend }],
+                      commonHttpProtocolOptions: { maxHeadersCount: 20, idleTimeout: 5m },
+                      connectTimeout: 5s,
+                      perConnectionBufferLimitBytes: 32768,
+                    },
+                }
+      steps:
+        - {
+            kind: http,
+            label: 'A response with a few headers (allowed)',
+            description: "A handful of response headers, well under the policy's maxHeadersCount - nothing unusual happens.",
+            method: GET,
+            url: 'https://tour.kgw-poc.test/response-headers?x=1',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+        - {
+            kind: http,
+            label: 'A response with 25 extra headers (over maxHeadersCount - 502)',
+            description: 'This response carries more headers than maxHeadersCount allows - the Gateway rejects it with a 502 instead of passing it through.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/response-headers?h1=x&h2=x&h3=x&h4=x&h5=x&h6=x&h7=x&h8=x&h9=x&h10=x&h11=x&h12=x&h13=x&h14=x&h15=x&h16=x&h17=x&h18=x&h19=x&h20=x&h21=x&h22=x&h23=x&h24=x&h25=x',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 502,
+          }
+
+    - name: rate-limiting
+      title: 'Rate Limiting'
+      narration: |
+        A hard cap on requests per minute - the Nth request in a burst gets a 429 instead of reaching the backend.
+      teardown:
+        - name: static-manifests
+          config:
+            instanceName: backend-config-policy
+            resources:
+              - { kind: BackendConfigPolicy, metadata: { name: backend-config-policy } }
+      setup:
+        - name: static-manifests
+          config:
+            instanceName: rate-limiting
+            resources:
+              - {
+                  apiVersion: ratelimit.solo.io/v1alpha1,
+                  kind: RateLimitConfig,
+                  metadata: { name: rate-limiting },
+                  spec:
+                    {
+                      raw:
+                        {
+                          descriptors:
+                            [
+                              {
+                                key: generic_key,
+                                value: count,
+                                rateLimit: { requestsPerUnit: 10, unit: MINUTE },
+                              },
+                            ],
+                          rateLimits: [{ actions: [{ genericKey: { descriptorValue: count } }] }],
+                        },
+                    },
+                }
+              - {
+                  apiVersion: enterprisekgateway.solo.io/v1alpha1,
+                  kind: EnterpriseKgatewayTrafficPolicy,
+                  metadata: { name: rate-limiting },
+                  spec:
+                    {
+                      targetRefs:
+                        [
+                          {
+                            group: gateway.networking.k8s.io,
+                            kind: HTTPRoute,
+                            name: routing-basic,
+                          },
+                        ],
+                      entRateLimit: { global: { rateLimitConfigRefs: [{ name: rate-limiting }] } },
+                    },
+                }
+      steps:
+        - {
+            kind: traffic-split,
+            label: 'Burst of 15 requests (10/min limit)',
+            description: 'This route is capped at 10 requests per minute - the last few of this burst come back 429 instead of reaching the backend.',
+            url: 'https://tour.kgw-poc.test/get',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            requestCount: 15,
+            tallyBy: '$status',
+          }
+
+    - name: waf
+      title: 'WAF'
+      narration: |
+        SQL injection and cross-site scripting rules, enforced by the WAF before a request ever reaches the backend - an ordinary request still gets through untouched.
+      teardown:
+        - name: static-manifests
+          config:
+            instanceName: rate-limiting
+            resources:
+              - { kind: RateLimitConfig, metadata: { name: rate-limiting } }
+              - { kind: EnterpriseKgatewayTrafficPolicy, metadata: { name: rate-limiting } }
+      setup:
+        - name: static-manifests
+          config:
+            instanceName: waf
+            resources:
+              # The workshop's lab 014 SQLi/XSS rules. They match the raw, still URL-encoded query
+              # string, which is why the XSS rule looks for %3Cscript.
+              - apiVersion: waf.solo.io/v1alpha1
+                kind: WAFPolicy
+                metadata: { name: waf }
+                spec:
+                  ruleEngineSettings: { inline: SecRuleEngine On }
+                  customDirectives:
+                    - inline: |
+                        SecRule QUERY_STRING "@rx (?i:union.*select|select.*from|drop\s+table|insert\s+into)" "phase:1,deny,status:403,id:1,msg:'SQL injection detected'"
+                    - inline: |
+                        SecRule QUERY_STRING "@rx (?i:%3Cscript|<script|javascript:|onerror=|onload=)" "phase:1,deny,status:403,id:2,msg:'XSS detected'"
+              - {
+                  apiVersion: enterprisekgateway.solo.io/v1alpha1,
+                  kind: EnterpriseKgatewayTrafficPolicy,
+                  metadata: { name: waf },
+                  spec:
+                    {
+                      targetRefs:
+                        [
+                          {
+                            group: gateway.networking.k8s.io,
+                            kind: HTTPRoute,
+                            name: routing-basic,
+                          },
+                        ],
+                      entWAF: { wafPolicyRef: { name: waf } },
+                    },
+                }
+      steps:
+        - {
+            kind: http,
+            label: 'Ordinary request (allowed)',
+            description: 'A normal query string - the WAF has nothing to flag, so this request reaches the backend unchanged.',
+            method: GET,
+            url: 'https://tour.kgw-poc.test/get?id=42',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 200,
+          }
+        - {
+            kind: http,
+            label: 'SQL injection: id=1 UNION SELECT password FROM users (blocked)',
+            description: "The WAF's SQL injection rule matches this query string and blocks the request before it reaches the backend.",
+            method: GET,
+            url: 'https://tour.kgw-poc.test/get?id=1%20UNION%20SELECT%20password%20FROM%20users',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 403,
+          }
+        - {
+            kind: http,
+            label: 'Cross-site scripting: q=<script>alert(1)</script> (blocked)',
+            description: "The WAF's XSS rule matches the encoded <script> tag in this query string and blocks the request.",
+            method: GET,
+            url: 'https://tour.kgw-poc.test/get?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E',
+            resolveGateway: { name: workshop-backend-gateway },
+            insecure: true,
+            expectStatus: 403,
+          }

@@ -1,0 +1,28 @@
+apiVersion: kgateway.demo/v1
+kind: UseCase
+metadata:
+  name: routing-canary
+  description: Weighted traffic split between skygate v1 (blue) and v2 (green)
+spec:
+  environment: local
+  features:
+    - name: skygate
+      instanceName: skygate-v1
+      config:
+        version: v1
+        color: blue
+        image: '{{env.images.skygate.skygate}}'
+
+    - name: skygate
+      instanceName: skygate-v2
+      config:
+        version: v2
+        color: green
+        image: '{{env.images.skygate.skygate}}'
+
+    - name: routing-canary
+      config:
+        hostname: '{{env.domains.app.skygate}}'
+        backends:
+          - { name: skygate-v1, weight: 90 }
+          - { name: skygate-v2, weight: 10 }
