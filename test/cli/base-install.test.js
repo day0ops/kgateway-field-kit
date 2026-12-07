@@ -5,16 +5,23 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { resolveInfraForInstall } from '../../src/cli.js';
 import { InfraStateManager } from '../../src/lib/infra-state.js';
+import { KubernetesHelper } from '../../src/lib/common.js';
 
 let tmpRoot;
+let originalKubectl;
 
 beforeEach(() => {
   tmpRoot = mkdtempSync(join(tmpdir(), 'kgw-base-install-'));
   process.env.KGW_FK_OUTPUT_BASE = join(tmpRoot, '._output', 'infra');
+  originalKubectl = KubernetesHelper.kubectl;
+  // resolveInfraForInstall's fallback path checks the current kubectl context;
+  // stub it so tests don't depend on (or hang on) a real kubectl binary/cluster.
+  KubernetesHelper.kubectl = async () => ({ stdout: '', exitCode: 0 });
 });
 
 afterEach(() => {
   delete process.env.KGW_FK_OUTPUT_BASE;
+  KubernetesHelper.kubectl = originalKubectl;
   rmSync(tmpRoot, { recursive: true, force: true });
 });
 
