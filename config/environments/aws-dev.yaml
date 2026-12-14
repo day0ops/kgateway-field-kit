@@ -43,9 +43,9 @@ spec:
       version: '3.8.0'
     telemetry:
       kube-prom-stack:
-        version: '93.1.1'
+        version: '96.2.1'
       loki:
-        version: '7.5.0'
+        version: '7.7.0'
       tempo:
         version: '1.61.3'
     argocd:
