@@ -1,6 +1,6 @@
-const ARGO_ROLLOUTS_CHART_VERSION_DEFAULT = '2.43.0';
+const ARGO_ROLLOUTS_CHART_VERSION_DEFAULT = '2.44.1';
 // Must match ArgoRolloutsFeature's plugin defaults (addons/argo-rollouts/index.js).
-const GATEWAY_API_PLUGIN_VERSION_DEFAULT = 'v0.17.0';
+const GATEWAY_API_PLUGIN_VERSION_DEFAULT = 'v0.18.0';
 const GATEWAY_API_PLUGIN_RELEASES_BASE_URL =
   'https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download';
 
