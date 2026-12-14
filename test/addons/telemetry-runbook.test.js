@@ -24,9 +24,9 @@ describe('addons/telemetry/runbook.js', () => {
     expect(md).toContain('--version ${PROMETHEUS_STACK_VERSION}');
     expect(md).toContain('--version ${OTEL_COLLECTOR_VERSION}');
     expect(md).not.toContain('--version 1.61.3');
-    expect(md).not.toContain('--version 7.5.0');
-    expect(md).not.toContain('--version 93.1.1');
-    expect(md).not.toContain('--version 0.127.2');
+    expect(md).not.toContain('--version 7.7.0');
+    expect(md).not.toContain('--version 96.2.1');
+    expect(md).not.toContain('--version 0.184.3');
   });
 
   test('cleanup uninstalls all four helm releases', () => {

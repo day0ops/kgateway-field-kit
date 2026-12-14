@@ -1,7 +1,7 @@
 import yaml from 'js-yaml';
 import { FeatureManager } from '../../src/lib/feature.js';
 
-const PORTAL_CHART_VERSION_DEFAULT = '2.4.0';
+const PORTAL_CHART_VERSION_DEFAULT = '2.4.2';
 const PORTAL_OCI_REGISTRY_DEFAULT =
   'oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts';
 // Must match DevPortalFeature's naming constants (addons/dev-portal/index.js).

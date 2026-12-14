@@ -2,19 +2,19 @@ import { test, expect, describe } from 'bun:test';
 import { ArgoRolloutsFeature } from '../../addons/argo-rollouts/index.js';
 
 describe('ArgoRolloutsFeature.gatewayApiPluginLocation', () => {
-  test('defaults to v0.17.0', () => {
+  test('defaults to v0.18.0', () => {
     const feature = new ArgoRolloutsFeature('argo-rollouts', {});
     expect(feature.gatewayApiPluginLocation).toBe(
-      'https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.17.0/gatewayapi-plugin-linux-amd64',
+      'https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.18.0/gatewayapi-plugin-linux-amd64',
     );
   });
 
   test('config.gatewayApiPluginVersion overrides the default', () => {
     const feature = new ArgoRolloutsFeature('argo-rollouts', {
-      gatewayApiPluginVersion: 'v0.18.0',
+      gatewayApiPluginVersion: 'v0.19.0',
     });
     expect(feature.gatewayApiPluginLocation).toBe(
-      'https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.18.0/gatewayapi-plugin-linux-amd64',
+      'https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.19.0/gatewayapi-plugin-linux-amd64',
     );
   });
 });
@@ -42,13 +42,13 @@ describe('ArgoRolloutsFeature.deploy', () => {
         '-n',
         'argo-rollouts',
         '--version',
-        '2.43.0',
+        '2.44.1',
         '--create-namespace',
         '--wait',
         '--timeout',
         '5m',
         '--set-json',
-        'controller.trafficRouterPlugins=[{"name":"argoproj-labs/gatewayAPI","location":"https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.17.0/gatewayapi-plugin-linux-amd64"}]',
+        'controller.trafficRouterPlugins=[{"name":"argoproj-labs/gatewayAPI","location":"https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.18.0/gatewayapi-plugin-linux-amd64"}]',
       ]);
     } finally {
       KubernetesHelper.helm = originalHelm;

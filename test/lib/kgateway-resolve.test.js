@@ -38,7 +38,7 @@ describe('KgatewayManager.addLicenseKeyToHelmArgs', () => {
 describe('KgatewayManager.resolveVersionAndRegistry', () => {
   test('falls back to built-in defaults when no profile is given', () => {
     const resolved = KgatewayManager.resolveVersionAndRegistry(null);
-    expect(resolved.version).toBe('2.4.0');
+    expect(resolved.version).toBe('2.4.2');
     expect(resolved.ociRegistry).toBe(
       'oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts',
     );

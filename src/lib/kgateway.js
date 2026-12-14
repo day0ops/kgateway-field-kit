@@ -8,7 +8,7 @@ import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
 const KGATEWAY_NAMESPACE = process.env.KGATEWAY_NAMESPACE || 'kgateway-system';
-const KGATEWAY_VERSION = process.env.KGATEWAY_VERSION || '2.4.0';
+const KGATEWAY_VERSION = process.env.KGATEWAY_VERSION || '2.4.2';
 const GATEWAY_API_VERSION = process.env.GATEWAY_API_VERSION || 'v1.6.1';
 const KGATEWAY_OCI_REGISTRY = 'oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts';
 const KGATEWAY_RELEASE = 'enterprise-kgateway';

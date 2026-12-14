@@ -37,8 +37,8 @@ describe('TelemetryFeature.validate', () => {
 describe('TelemetryFeature chart version resolution', () => {
   test('defaults to the pinned versions with no chartVersions config', () => {
     const feature = new TelemetryFeature('telemetry', {});
-    expect(feature.prometheusStackVersion).toBe('93.1.1');
-    expect(feature.lokiVersion).toBe('7.5.0');
+    expect(feature.prometheusStackVersion).toBe('96.2.1');
+    expect(feature.lokiVersion).toBe('7.7.0');
     expect(feature.tempoVersion).toBe('1.61.3');
   });
 

@@ -1,10 +1,10 @@
 import yaml from 'js-yaml';
 import { DedicatedGateway } from '../../src/lib/dedicated-gateway.js';
 
-const PROMETHEUS_STACK_VERSION = '93.1.1';
-const LOKI_VERSION = '7.5.0';
+const PROMETHEUS_STACK_VERSION = '96.2.1';
+const LOKI_VERSION = '7.7.0';
 const TEMPO_DISTRIBUTED_VERSION = '1.61.3';
-const OTEL_COLLECTOR_VERSION = '0.127.2';
+const OTEL_COLLECTOR_VERSION = '0.184.3';
 const KGATEWAY_NAMESPACE = process.env.KGATEWAY_NAMESPACE || 'kgateway-system';
 const GRAFANA_GATEWAY_NAME = 'grafana-gateway';
 

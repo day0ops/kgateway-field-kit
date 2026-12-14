@@ -11,7 +11,7 @@ describe('DevPortalFeature defaults', () => {
   test('defaults to the kgateway-system namespace and the pinned chart version', () => {
     const feature = new DevPortalFeature('dev-portal', {});
     expect(feature.namespace).toBe('kgateway-system');
-    expect(feature.chartVersion).toBe('2.4.0');
+    expect(feature.chartVersion).toBe('2.4.2');
   });
 
   test('config overrides defaults', () => {

@@ -21,8 +21,8 @@ describe('config/environments/aws-dev.yaml', () => {
     expect(env.spec.gitops.repoURL).toBe('https://github.com/day0ops/kgateway-field-kit');
     expect(env.spec.gitops.basePath).toBe('usecases');
     expect(env.spec.aws.region).toBe('ap-southeast-2');
-    expect(env.spec.addons['aws-load-balancer-controller'].version).toBe('3.6.2');
-    expect(env.spec.addons.telemetry['kube-prom-stack'].version).toBe('93.1.1');
+    expect(env.spec.addons['aws-load-balancer-controller'].version).toBe('3.8.0');
+    expect(env.spec.addons.telemetry['kube-prom-stack'].version).toBe('96.2.1');
   });
 });
 

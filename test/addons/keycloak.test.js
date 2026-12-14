@@ -44,8 +44,8 @@ describe('KeycloakFeature defaults', () => {
   test('defaults to the keycloak namespace and pinned image versions', () => {
     const feature = new KeycloakFeature('keycloak', {});
     expect(feature.namespace).toBe('keycloak');
-    expect(feature.keycloakImage).toBe('quay.io/keycloak/keycloak:26.7.4');
-    expect(feature.postgresVersion).toBe('18.6-alpine');
+    expect(feature.keycloakImage).toBe('quay.io/keycloak/keycloak:26.8.2');
+    expect(feature.postgresVersion).toBe('18.7-alpine');
   });
 });
 

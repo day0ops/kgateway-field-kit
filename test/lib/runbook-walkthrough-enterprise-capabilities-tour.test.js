@@ -240,7 +240,7 @@ describe('full runbook built from the tour profile', () => {
 });
 
 describe('policy resources', () => {
-  test('every policy resource the tour applies is valid against the pinned 2.4.0 CRD schemas', async () => {
+  test('every policy resource the tour applies is valid against the pinned 2.4.2 CRD schemas', async () => {
     const walkthrough = await loadTourWalkthrough();
     const resources = walkthrough.screens
       .flatMap(s => s.setup || [])

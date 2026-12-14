@@ -55,7 +55,7 @@ describe('ExternalDnsFeature defaults', () => {
     const feature = new ExternalDnsFeature('external-dns', { domainFilter: 'example.com' });
     expect(feature.provider).toBe('route53');
     expect(feature.namespace).toBe('external-dns');
-    expect(feature.version).toBe('1.23.0');
+    expect(feature.version).toBe('1.24.0');
     expect(feature.cloudflareProxied).toBe(false);
   });
 });

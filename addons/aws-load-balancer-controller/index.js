@@ -1,7 +1,7 @@
 import { Feature } from '../../src/lib/feature.js';
 import { KubernetesHelper, CommandRunner } from '../../src/lib/common.js';
 
-const DEFAULT_CHART_VERSION = '3.6.2';
+const DEFAULT_CHART_VERSION = '3.8.0';
 
 /** Installs the AWS Load Balancer Controller via its dedicated IRSA role. */
 export class AwsLoadBalancerControllerFeature extends Feature {

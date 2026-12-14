@@ -38,20 +38,20 @@ spec:
     cert-manager:
       version: '1.21.3'
     external-dns:
-      version: '1.23.0'
+      version: '1.24.0'
     aws-load-balancer-controller:
-      version: '3.6.2'
+      version: '3.8.0'
     telemetry:
       kube-prom-stack:
-        version: '93.1.1'
+        version: '96.2.1'
       loki:
-        version: '7.5.0'
+        version: '7.7.0'
       tempo:
         version: '1.61.3'
     argocd:
-      version: '10.17.1'
+      version: '10.20.12'
     dev-portal:
-      version: '2.4.0'
+      version: '2.4.2'
   domains:
     core:
       kgateway: kgw.aws-dev.example.com

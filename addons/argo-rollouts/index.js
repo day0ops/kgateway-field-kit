@@ -1,11 +1,11 @@
 import { Feature } from '../../src/lib/feature.js';
 import { KubernetesHelper, CommandRunner } from '../../src/lib/common.js';
 
-const ARGO_ROLLOUTS_CHART_VERSION = '2.43.0';
+const ARGO_ROLLOUTS_CHART_VERSION = '2.44.1';
 // Default plugin release verified during this feature's implementation - the plugin ecosystem
 // is out-of-tree and versions independently of the core Argo Rollouts chart, so it's also
 // independently overridable via config.gatewayApiPluginVersion.
-const GATEWAY_API_PLUGIN_VERSION = 'v0.17.0';
+const GATEWAY_API_PLUGIN_VERSION = 'v0.18.0';
 const GATEWAY_API_PLUGIN_RELEASES_BASE_URL =
   'https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download';
 
