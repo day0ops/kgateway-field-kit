@@ -1,7 +1,7 @@
 import yaml from 'js-yaml';
 import { DedicatedGateway } from '../../src/lib/dedicated-gateway.js';
 
-const ARGOCD_CHART_VERSION_DEFAULT = '10.17.1';
+const ARGOCD_CHART_VERSION_DEFAULT = '10.20.12';
 // Must match ArgoCdFeature's ARGOCD_GATEWAY_NAME (addons/argocd/index.js).
 const ARGOCD_GATEWAY_NAME = 'argocd-gateway';
 

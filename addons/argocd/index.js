@@ -3,7 +3,7 @@ import { Feature } from '../../src/lib/feature.js';
 import { KubernetesHelper, CommandRunner } from '../../src/lib/common.js';
 import { DedicatedGateway } from '../../src/lib/dedicated-gateway.js';
 
-const ARGOCD_CHART_VERSION = '10.17.1';
+const ARGOCD_CHART_VERSION = '10.20.12';
 const ARGOCD_GATEWAY_NAME = 'argocd-gateway';
 
 /** Installs ArgoCD and bootstraps the use-case ApplicationSet, fronted through its own TLS Gateway. */
