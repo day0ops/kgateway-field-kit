@@ -40,7 +40,7 @@ spec:
     external-dns:
       version: '1.24.0'
     aws-load-balancer-controller:
-      version: '3.6.2'
+      version: '3.8.0'
     telemetry:
       kube-prom-stack:
         version: '93.1.1'

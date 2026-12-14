@@ -30,6 +30,6 @@ describe('AwsLoadBalancerControllerFeature defaults', () => {
   test('defaults to the kube-system namespace and the pinned chart version', () => {
     const feature = new AwsLoadBalancerControllerFeature('aws-load-balancer-controller', {});
     expect(feature.namespace).toBe('kube-system');
-    expect(feature.chartVersion).toBe('3.6.2');
+    expect(feature.chartVersion).toBe('3.8.0');
   });
 });
