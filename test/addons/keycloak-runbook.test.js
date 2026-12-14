@@ -38,8 +38,8 @@ describe('addons/keycloak/runbook.js', () => {
     const md = await generate({ namespace: 'keycloak' });
     expect(md).toContain('${KEYCLOAK_IMAGE}');
     expect(md).toContain('${KEYCLOAK_POSTGRES_VERSION}');
-    expect(md).not.toContain('quay.io/keycloak/keycloak:26.7.4');
-    expect(md).not.toContain('18.6-alpine');
+    expect(md).not.toContain('quay.io/keycloak/keycloak:26.8.2');
+    expect(md).not.toContain('18.7-alpine');
   });
 
   test('generate includes a dedicated Gateway/HTTPRoute section when hostname is set', async () => {

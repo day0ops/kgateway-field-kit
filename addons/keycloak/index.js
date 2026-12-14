@@ -10,8 +10,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const CONFIG_DIR = join(__dirname, 'config');
 
-const KEYCLOAK_IMAGE_DEFAULT = 'quay.io/keycloak/keycloak:26.7.4';
-const POSTGRES_VERSION_DEFAULT = '18.6-alpine';
+const KEYCLOAK_IMAGE_DEFAULT = 'quay.io/keycloak/keycloak:26.8.2';
+const POSTGRES_VERSION_DEFAULT = '18.7-alpine';
 const KEYCLOAK_GATEWAY_NAME = 'keycloak-gateway';
 
 /**
