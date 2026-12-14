@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url';
 const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'crds');
 
 /** The enterprise-kgateway version the vendored fixtures were extracted from. */
-export const CRD_FIXTURE_VERSION = '2.4.0';
+export const CRD_FIXTURE_VERSION = '2.4.2';
 
 function typeOf(value) {
   if (Array.isArray(value)) return 'array';

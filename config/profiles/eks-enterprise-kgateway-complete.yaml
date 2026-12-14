@@ -8,12 +8,12 @@ spec:
   infra: eks-single-cluster
 
   kgateway:
-    version: '2.4.0'
+    version: '2.4.2'
     ociRegistry: oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts
     chart: enterprise-kgateway
 
   kgatewayCrds:
-    version: '2.4.0'
+    version: '2.4.2'
     ociRegistry: oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts
     chart: enterprise-kgateway-crds
 

@@ -2,7 +2,7 @@ import { Feature, FeatureManager } from '../../src/lib/feature.js';
 import { KubernetesHelper } from '../../src/lib/common.js';
 import { KgatewayManager } from '../../src/lib/kgateway.js';
 
-const PORTAL_CHART_VERSION = '2.4.0';
+const PORTAL_CHART_VERSION = '2.4.2';
 const PORTAL_OCI_REGISTRY = 'oci://us-docker.pkg.dev/solo-public/enterprise-kgateway/charts';
 const PORTAL_CR_NAME = 'dev-portal';
 const PORTAL_PARAMETERS_NAME = `${PORTAL_CR_NAME}-params`;

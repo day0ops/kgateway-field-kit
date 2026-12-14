@@ -37,7 +37,7 @@ spec:
     argocd:
       version: '10.17.1'
     dev-portal:
-      version: '2.4.0'
+      version: '2.4.2'
   domains:
     core:
       kgateway: kgw.kgw.lab.day0ops.com
