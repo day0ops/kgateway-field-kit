@@ -1,0 +1,90 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: portal-api-public
+  namespace: portal-api-aws-dev
+spec:
+  parentRefs:
+    - name: skygate-gateway
+      namespace: kgateway-system
+  hostnames:
+    - skygate.kgw.kasunt.apac.fe.solo.io
+  rules:
+    - backendRefs:
+        - name: skygate
+          port: 8080
+---
+apiVersion: portal.solo.io/v1alpha1
+kind: ApiDoc
+metadata:
+  name: skygate-openapi
+  namespace: portal-api-aws-dev
+spec:
+  source:
+    kube:
+      path: /v1/openapi.yaml
+      targetRef:
+        name: skygate
+        port: 8080
+---
+apiVersion: portal.solo.io/v1alpha1
+kind: ApiProduct
+metadata:
+  name: portal-api-product
+  namespace: portal-api-aws-dev
+spec:
+  id: skygate-flights
+  displayName: Skygate Flight Operations API
+  customMetadata:
+    imageURL: /images/flight-operations.webp
+  versions:
+    - name: v1
+      targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: portal-api-public
+          apiDocSelectors:
+            - name: skygate-openapi
+              namespace: portal-api-aws-dev
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: portal-api-product-access
+  namespace: portal-api-aws-dev
+spec:
+  from:
+    - group: portal.solo.io
+      kind: Portal
+      namespace: kgateway-system
+  to:
+    - group: portal.solo.io
+      kind: ApiProduct
+      name: portal-api-product
+---
+apiVersion: enterprisekgateway.solo.io/v1alpha1
+kind: EnterpriseKgatewayTrafficPolicy
+metadata:
+  name: portal-api-cors
+  namespace: portal-api-aws-dev
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: portal-api-public
+  cors:
+    allowOrigins:
+      - https://portal.kgw.kasunt.apac.fe.solo.io
+    allowMethods:
+      - GET
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
+    allowHeaders:
+      - content-type
+      - authorization
+      - api-key
+    allowCredentials: true
+    maxAge: 86400

@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: skygate
+  namespace: portal-api-aws-dev
+  labels:
+    app: skygate
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: skygate
+  template:
+    metadata:
+      labels:
+        app: skygate
+    spec:
+      containers:
+        - name: skygate
+          image: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate:v0.1.0
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: grpc
+              containerPort: 9090
+          env:
+            - name: PORT
+              value: '8080'
+            - name: GRPC_PORT
+              value: '9090'
+            - name: VERSION
+              value: v1
+            - name: COLOR
+              value: blue
+            - name: CHAOS_PANIC_ENABLED
+              value: 'false'
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: skygate
+  namespace: portal-api-aws-dev
+  labels:
+    app: skygate
+spec:
+  selector:
+    app: skygate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+    - name: grpc
+      port: 9090
+      targetPort: grpc
