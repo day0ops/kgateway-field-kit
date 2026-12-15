@@ -13,7 +13,10 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /v1
+            value: /v1/flights
+        - path:
+            type: PathPrefix
+            value: /v1/bookings
       backendRefs:
         - name: skygate
           port: 8080
@@ -105,6 +108,5 @@ spec:
     allowHeaders:
       - content-type
       - authorization
-      - api-key
     allowCredentials: true
     maxAge: 86400

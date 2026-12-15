@@ -21,7 +21,7 @@ spec:
             metadataKey:
               key: envoy.filters.http.ext_authz
               path:
-                - key: portalApiKeyAuth
+                - key: portalApiOauthAuth
                 - key: rateLimit
 ---
 apiVersion: enterprisekgateway.solo.io/v1alpha1
