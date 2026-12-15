@@ -24,6 +24,15 @@ spec:
       # Checkpoint Harmony SASE documented egress range.
       - 165.99.148.61/32
       - 64.226.138.86/32
+      - 149.28.68.29/32
+      - 107.191.62.86/32
+      - 64.226.138.86/32
+      - 209.35.249.70/32
+      - 216.238.92.73/32
+      - 209.35.248.11/32
+      - 139.84.211.68/32
+      - 124.198.249.3/32
+      - 155.138.145.87/32
 
   gitops:
     repoURL: https://github.com/day0ops/kgateway-field-kit
@@ -32,8 +41,8 @@ spec:
     credentialsSecretName: kgw-gitops-repo-creds
   images:
     skygate:
-      skygate: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate:v0.3.0
-      portal: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate-portal:v0.1.5
+      skygate: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate:v0.1.0
+      portal: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate-portal:v0.1.0
   addons:
     cert-manager:
       version: '1.21.3'
