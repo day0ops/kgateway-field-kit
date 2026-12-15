@@ -57,7 +57,7 @@ spec:
       name: routing-transcoding
   cors:
     allowOrigins:
-      - https://portal.kgw.kasunt.apac.fe.solo.io
+      - https://skygate-portal.kgw.kasunt.apac.fe.solo.io
     allowMethods:
       - GET
       - POST

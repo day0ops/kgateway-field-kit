@@ -63,7 +63,7 @@ spec:
     - name: skygate-gateway
       namespace: kgateway-system
   hostnames:
-    - portal.kgw.kasunt.apac.fe.solo.io
+    - skygate-portal.kgw.kasunt.apac.fe.solo.io
   rules:
     - matches:
         - path:
