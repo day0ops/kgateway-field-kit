@@ -66,11 +66,12 @@ describe('config/profiles/eks-enterprise-kgateway-complete.yaml', () => {
   });
 
   test('binds to the eks-single-cluster infra profile and resolves its templated fields', async () => {
+    const env = await EnvironmentManager.load('aws-dev');
     const profile = await ProfileManager.load(
       `${process.cwd()}/config/profiles/eks-enterprise-kgateway-complete.yaml`,
     );
     expect(profile.infra).toBe('eks-single-cluster');
     expect(profile.gateway.hostname).toBe('kgw.aws-dev.example.com');
-    expect(profile.gateway.sourceRanges).toEqual([['165.99.148.61/32', '64.226.138.86/32']]);
+    expect(profile.gateway.sourceRanges).toEqual([env.spec.security.vpnSourceRanges]);
   });
 });

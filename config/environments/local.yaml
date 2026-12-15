@@ -20,7 +20,7 @@ spec:
     basePath: usecases
   images:
     skygate:
-      skygate: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate:v0.3.0
+      skygate: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate:v0.1.0
       portal: australia-southeast1-docker.pkg.dev/field-engineering-apac/kasunt/skygate-portal:v0.1.0
   addons:
     cert-manager:
